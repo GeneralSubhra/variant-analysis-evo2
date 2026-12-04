@@ -1,0 +1,4 @@
+google-adk==2.16.0
+fastapi[standard]
+requests
+pytest

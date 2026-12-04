@@ -155,6 +155,50 @@ http://localhost:3000
 - 📄 Paper: https://www.science.org/doi/10.1126/science.ado9336
 - 💻 GitHub: https://github.com/ArcInstitute/evo2
 
+## CellGemma Perturbation Studio
+
+The app includes a separate **CellGemma** view that runs the
+[google/cellgemma-e4b checkpoint](https://huggingface.co/google/cellgemma-e4b)
+through a Modal H100 endpoint. It supports drug perturbations and CRISPR
+knockdowns using the model repository's bundled control profiles and
+dataset-matched expression decoders.
+
+Deploy the backend with `modal deploy main.py`, then set
+`NEXT_PUBLIC_CELLGEMMA_ENDPOINT` in `frontend/.env.local` to the deployed
+`CellGemmaModel.analyze_perturbation` URL before starting the frontend. The
+selected dataset's bundled control sample 0 is used as the baseline profile.
+The model and its supporting files are downloaded from Hugging Face on first
+startup and cached in a dedicated Modal volume.
+
+CellGemma predicts cellular responses to perturbations; it does not score the
+DNA variant selected in the genome browser or replace Evo2 variant analysis.
+
 ---
 
 👉 **Please star ⭐ the repo — it really helps!**
+
+## Variant Investigator agent (Google ADK)
+
+A [Google ADK](https://google.github.io/adk-docs/) agent (Gemini) investigates one
+variant by calling five tools: Evo2 score, ClinVar, Ensembl VEP, AlphaFold DB +
+AlphaMissense, and a CellGemma knockdown of the affected gene. It returns a
+plain-text report plus the tool trace.
+
+```bash
+cd backend
+python -m venv .venv
+.venv\Scripts\pip install -r requirements-agent.txt   # macOS/Linux: .venv/bin/pip
+copy .env.example .env   # set GOOGLE_API_KEY, EVO2_ENDPOINT, CELLGEMMA_ENDPOINT (GEMINI_MODEL defaults to gemini-3.8-flash)
+.venv\Scripts\uvicorn variant_agent.server:app --port 8001 --env-file .env
+.venv\Scripts\python -m pytest test_variant_agent.py -q
+```
+
+`POST http://localhost:8001/investigate` with
+`{"chromosome":"chr17","position":43106487,"alternative":"C","genome":"hg38"}`
+returns `{"report": "...", "steps": [{"tool", "args", "result"}, ...]}`.
+
+Demo variant: chr17:43106487 A>C (hg38), BRCA1 c.181T>G p.Cys61Gly. VEP: missense
+on ENST00000357654, UniProt P38398. AlphaFold AF-P38398-F1: residue 61 pLDDT 87.56;
+AlphaMissense C61G 0.9904 (likely pathogenic). ClinVar: 3 records at this position,
+including VCV 17661 (p.Cys61Gly) Pathogenic. Protein mapping is hg38 only.
+Research and education use only, not clinical advice.

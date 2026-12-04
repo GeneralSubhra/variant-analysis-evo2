@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { Search, Dna, Heading1, Github } from "lucide-react";
+import { Search, Dna, Heading1, Github, Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
@@ -18,8 +18,10 @@ import {
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/components/ui/table";
 import GeneViewer from "~/components/gene-viewer";
+import CellGemmaStudio from "~/components/cellgemma-studio";
 
 type Mode = "browse" | "search";
+type AnalysisTool = "genome" | "cellgemma";
 
 export default function HomePage() {
   const [genomes, setGenomes] = useState<GenomeAssemblyFromSearch[]>([]);
@@ -33,6 +35,7 @@ export default function HomePage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [mode, setMode] = useState<Mode>("search");
   const [starCount, setStarCount] = useState<number | null>(null);
+  const [analysisTool, setAnalysisTool] = useState<AnalysisTool>("genome");
 
   useEffect(() => {
     fetch("https://api.github.com/repos/GeneralSubhra/variant-analysis-evo2")
@@ -86,7 +89,7 @@ export default function HomePage() {
     try {
       setIsLoading(true);
       const data = await searchGenes(query, genome);
-      const result = filterFunc ? data.result.filter(filterFunc) : data.result;
+      const result = filterFunc ? data.results.filter(filterFunc) : data.results;
       console.log(result);
       setSearchResults(result);
     } catch (err) {
@@ -155,27 +158,48 @@ export default function HomePage() {
               <h1 className="text-xl font-bold tracking-tight text-[#3c4f3d]">
                 Genomix<span className="text-[#4c00ff]">AI</span>
               </h1>
-              <p className="text-xs font-bold tracking-wide text-[#3c4f3d]/60 uppercase">DNA Variant Analysis</p>
+              <p className="text-xs font-bold tracking-wide text-[#3c4f3d]/60 uppercase">Genome &amp; Cell Response Analysis</p>
             </div>
           </div>
-          <a
-            href="https://github.com/GeneralSubhra/variant-analysis-evo2"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 shadow-sm transition-all hover:border-gray-300 hover:bg-gray-50 hover:text-black hover:shadow-md"
-          >
-            <Github className="h-4 w-4 text-gray-500 transition-colors group-hover:text-black" />
-            {starCount !== null && (
-              <span className="font-semibold tabular-nums text-gray-900">
-                {starCount}
-              </span>
-            )}
-          </a>
+          <div className="flex items-center gap-2">
+            <Button
+              variant={analysisTool === "genome" ? "default" : "outline"}
+              className={analysisTool === "genome" ? "bg-[#3c4f3d] text-white hover:bg-[#3c4f3d]/90" : "border-[#3c4f3d]/20 text-[#3c4f3d]"}
+              onClick={() => setAnalysisTool("genome")}
+            >
+              <Dna aria-hidden="true" />
+              Genome analysis
+            </Button>
+            <Button
+              variant={analysisTool === "cellgemma" ? "default" : "outline"}
+              className={analysisTool === "cellgemma" ? "bg-[#3c4f3d] text-white hover:bg-[#3c4f3d]/90" : "border-[#3c4f3d]/20 text-[#3c4f3d]"}
+              onClick={() => setAnalysisTool("cellgemma")}
+            >
+              <Sparkles aria-hidden="true" />
+              CellGemma
+            </Button>
+            <a
+              href="https://github.com/GeneralSubhra/variant-analysis-evo2"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Open project on GitHub"
+              className="group flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 shadow-sm transition-all hover:border-gray-300 hover:bg-gray-50 hover:text-black hover:shadow-md"
+            >
+              <Github className="h-4 w-4 text-gray-500 transition-colors group-hover:text-black" />
+              {starCount !== null && (
+                <span className="font-semibold tabular-nums text-gray-900">
+                  {starCount}
+                </span>
+              )}
+            </a>
+          </div>
         </div>
       </header>
 
       <main className="container mx-auto px-6 py-6">
-        {selectedGene ? (
+        {analysisTool === "cellgemma" ? (
+          <CellGemmaStudio />
+        ) : selectedGene ? (
           <GeneViewer gene={selectedGene} genomeId={selectedGenome} onClose={() => setSelectedGene(null)} />) : (<> <Card className="mb-3 gap-0 border-none bg-white shadow-sm">
             <CardHeader className="pt-4 pb-2">
               <div className="flex items-center justify-between">

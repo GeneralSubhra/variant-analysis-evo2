@@ -16,7 +16,9 @@ export const env = createEnv({
    * `NEXT_PUBLIC_`.
    */
   client: {
-    // NEXT_PUBLIC_CLIENTVAR: z.string(),
+    NEXT_PUBLIC_CELLGEMMA_ENDPOINT: z.string().url().optional(),
+    NEXT_PUBLIC_ANALYZE_SINGLE_VARIANT_BASE_URL: z.string().url().optional(),
+    NEXT_PUBLIC_AGENT_ENDPOINT: z.string().url().optional(),
   },
 
   /**
@@ -25,7 +27,10 @@ export const env = createEnv({
    */
   runtimeEnv: {
     NODE_ENV: process.env.NODE_ENV,
-    // NEXT_PUBLIC_CLIENTVAR: process.env.NEXT_PUBLIC_CLIENTVAR,
+    NEXT_PUBLIC_CELLGEMMA_ENDPOINT: process.env.NEXT_PUBLIC_CELLGEMMA_ENDPOINT,
+    NEXT_PUBLIC_ANALYZE_SINGLE_VARIANT_BASE_URL:
+      process.env.NEXT_PUBLIC_ANALYZE_SINGLE_VARIANT_BASE_URL,
+    NEXT_PUBLIC_AGENT_ENDPOINT: process.env.NEXT_PUBLIC_AGENT_ENDPOINT,
   },
   /**
    * Run `build` or `dev` with `SKIP_ENV_VALIDATION` to skip env validation. This is especially

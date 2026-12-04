@@ -1,5 +1,5 @@
 import type {
-    GeneBound,
+    GeneBounds,
     GeneDetailsFromSearch,
     GeneFromSearch,
 } from "~/utils/genome-api";
@@ -13,7 +13,7 @@ export function GeneInformation({
 }: {
     gene: GeneFromSearch;
     geneDetail: GeneDetailsFromSearch | null;
-    geneBounds: GeneBound | null;
+    geneBounds: GeneBounds | null;
 }) {
     return (
         <Card className="gap-0 border-none bg-white py-0 shadow-sm">
@@ -70,18 +70,18 @@ export function GeneInformation({
                         )}
                     </div>
                     <div className="space-y-2">
-                        {gene.GeneID && (
+                        {gene.gene_id && (
                             <div className="flex">
                                 <span className="min-28 w-28 text-xs text-[#3c4f3d]/70">
                                     Gene ID:
                                 </span>
                                 <span className="text-xs">
                                     <a
-                                        href={`https://www.ncbi.nlm.nih.gov/gene/${gene.GeneID}`}
+                                        href={`https://www.ncbi.nlm.nih.gov/gene/${gene.gene_id}`}
                                         target="_blank"
                                         className="flex items-center text-blue-600 hover:underline"
                                     >
-                                        {gene.GeneID}
+                                        {gene.gene_id}
                                         <ExternalLink className="ml-1 inline-block h-3 w-3" />
                                     </a>
                                 </span>
