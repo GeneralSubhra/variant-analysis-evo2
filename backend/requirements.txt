@@ -9,7 +9,3 @@ numpy==1.26.4
 biopython
 packaging
 psutil
-transformers>=5.5.0
-accelerate
-huggingface_hub
-safetensors

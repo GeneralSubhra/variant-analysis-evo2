@@ -20,7 +20,6 @@ const TOOL_LABELS: Record<string, string> = {
   lookup_clinvar: "ClinVar",
   map_variant_to_protein: "Protein mapping (Ensembl VEP)",
   get_structure_evidence: "AlphaFold structure + AlphaMissense",
-  predict_knockdown_cellgemma: "CellGemma knockdown",
 };
 
 const SOURCES = [
@@ -28,7 +27,6 @@ const SOURCES = [
   "ClinVar",
   "Evo2",
   "AlphaFold + AlphaMissense",
-  "CellGemma",
 ];
 
 const ALPHAMISSENSE_CLASSES: Record<string, string> = {
@@ -41,11 +39,10 @@ const REPORT_SECTIONS = [
   "Sequence (Evo2):",
   "Clinical (ClinVar):",
   "Protein (AlphaFold/AlphaMissense):",
-  "Cell (CellGemma):",
   "Overall:",
 ];
 
-const NEUTRAL = "bg-[#e9eeea]/60 text-[#3c4f3d]";
+const NEUTRAL = "bg-brand-soft text-ink";
 
 function formatValue(value: unknown): string {
   if (value === null || value === undefined) return "n/a";
@@ -69,7 +66,7 @@ function ResultValue({ value }: { value: unknown }) {
         </li>
       ))}
       {value.length > 5 && (
-        <li className="text-[#3c4f3d]/50">+{value.length - 5} more</li>
+        <li className="text-ink/75">+{value.length - 5} more</li>
       )}
     </ul>
   );
@@ -88,12 +85,6 @@ const str = (d: Data | null, key: string) => {
 const num = (d: Data | null, key: string) => {
   const v = d?.[key];
   return typeof v === "number" ? v : undefined;
-};
-const strings = (d: Data | null, key: string) => {
-  const v = d?.[key];
-  return Array.isArray(v)
-    ? v.filter((x): x is string => typeof x === "string")
-    : [];
 };
 const failure = (d: Data | null) =>
   d === null ? "The agent did not call this tool" : str(d, "error");
@@ -137,22 +128,22 @@ function Tile({
 }) {
   if (error !== undefined) {
     return (
-      <div className="rounded-md bg-[#e9eeea]/40 p-3 text-[#3c4f3d]/60">
-        <div className="text-[10px] font-medium tracking-wide uppercase">{caption}</div>
-        <div className="mt-1 text-base font-semibold">Not available</div>
-        <div className="mt-1 text-[11px] break-words">{error}</div>
+      <div className="rounded-lg border border-dashed border-ink/20 bg-brand-soft/60 p-4 text-ink/75">
+        <div className="text-xs font-medium tracking-wide uppercase">{caption}</div>
+        <div className="mt-1.5 text-base font-semibold">Not available</div>
+        <div className="mt-1 text-xs break-words">{error}</div>
       </div>
     );
   }
   return (
     <div
-      className={`rounded-md p-3 ${tone ? getClassificationColorClasses(tone) : NEUTRAL}`}
+      className={`rounded-lg p-4 ${tone ? getClassificationColorClasses(tone) : NEUTRAL}`}
     >
-      <div className="text-[10px] font-medium tracking-wide uppercase opacity-70">
+      <div className="text-xs font-medium tracking-wide uppercase opacity-70">
         {caption}
       </div>
-      <div className="mt-1 text-base font-semibold">{value}</div>
-      {detail && <div className="mt-1 text-xs opacity-80">{detail}</div>}
+      <div className="mt-1.5 text-base leading-snug font-semibold">{value}</div>
+      {detail && <div className="mt-1 text-xs tabular-nums opacity-80">{detail}</div>}
     </div>
   );
 }
@@ -163,7 +154,6 @@ function Results({ result }: { result: InvestigateResult }) {
   const clinvar = findResult(steps, "lookup_clinvar");
   const mapping = findResult(steps, "map_variant_to_protein");
   const structure = findResult(steps, "get_structure_evidence");
-  const cell = findResult(steps, "predict_knockdown_cellgemma");
   const report = parseReport(result.report ?? "");
 
   // Evo2
@@ -231,12 +221,8 @@ function Results({ result }: { result: InvestigateResult }) {
     ["Mean pLDDT", meanPlddt?.toFixed(1)],
   ];
 
-  // CellGemma
-  const cellError = cell !== null ? str(cell, "error") : undefined;
-  const cellGene = str(cell, "target_gene") ?? str(mapping, "gene_symbol") ?? "the gene";
-
   return (
-    <div className="mt-6 space-y-4">
+    <div className="mt-6 space-y-5">
       <div className="grid gap-3 sm:grid-cols-3">
         <Tile
           caption="DNA · Evo2"
@@ -278,33 +264,33 @@ function Results({ result }: { result: InvestigateResult }) {
         )}
       </div>
 
-      <div className="rounded-md border-l-4 border-[#3c4f3d] bg-[#e9eeea]/60 p-4">
-        <h4 className="mb-1 text-xs font-medium tracking-wide text-[#3c4f3d]/70 uppercase">
+      <div className="rounded-lg border-l-4 border-brand bg-brand-soft p-4 sm:p-5">
+        <h4 className="field-label mb-1.5">
           Summary
         </h4>
-        <p className="text-sm leading-relaxed whitespace-pre-wrap text-[#3c4f3d]">
+        <p className="text-sm leading-relaxed whitespace-pre-wrap text-ink">
           {report.overall}
         </p>
       </div>
 
       {modelUrl && residue !== undefined && (
-        <div className="grid gap-4 rounded-md border border-[#3c4f3d]/10 p-4 md:grid-cols-[3fr_2fr]">
+        <div className="grid gap-5 rounded-lg border border-ink/10 p-4 sm:p-5 md:grid-cols-[3fr_2fr]">
           <StructureViewer
             modelUrl={modelUrl}
             residue={residue}
             label={change ? `p.${change}` : `Residue ${residue}`}
           />
           <div>
-            <h4 className="mb-3 text-sm font-medium text-[#3c4f3d]">
+            <h4 className="mb-3 text-sm font-semibold text-ink-strong">
               Protein structure
             </h4>
-            <dl className="space-y-2 text-xs">
+            <dl className="space-y-3 text-sm">
               {facts
                 .filter(([, value]) => value)
                 .map(([label, value]) => (
                   <div key={label}>
-                    <dt className="text-[#3c4f3d]/60">{label}</dt>
-                    <dd className="font-medium text-[#3c4f3d]">{value}</dd>
+                    <dt className="field-label">{label}</dt>
+                    <dd className="mt-0.5 font-medium text-ink-strong tabular-nums">{value}</dd>
                   </div>
                 ))}
             </dl>
@@ -313,7 +299,7 @@ function Results({ result }: { result: InvestigateResult }) {
                 href={`https://alphafold.ebi.ac.uk/entry/${encodeURIComponent(uniprot)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-4 inline-flex items-center gap-1 text-xs text-[#3c4f3d] underline hover:text-[#3c4f3d]/70"
+                className="mt-4 inline-flex items-center gap-1 rounded-sm text-sm font-medium text-brand underline underline-offset-4 outline-none hover:text-brand-hover focus-visible:ring-[3px] focus-visible:ring-ring/50"
               >
                 Open in AlphaFold DB
                 <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -323,75 +309,29 @@ function Results({ result }: { result: InvestigateResult }) {
         </div>
       )}
 
-      {cell !== null && (
-        <div className="rounded-md border border-[#3c4f3d]/10 p-4">
-          <h4 className="text-sm font-medium text-[#3c4f3d]">
-            Cell response · CellGemma
-          </h4>
-          {cellError !== undefined ? (
-            <p className="mt-1 text-xs text-[#3c4f3d]/50">
-              Not available: {cellError}
-            </p>
-          ) : (
-            <>
-              <p className="mt-1 mb-3 text-xs text-[#3c4f3d]/70">
-                Predicted response to complete loss of {cellGene}, not to this
-                specific variant
-                {str(cell, "dataset") && ` · dataset ${str(cell, "dataset")}`}
-              </p>
-              {(
-                [
-                  ["Up-regulated", "upregulated", "bg-green-50 text-green-800"],
-                  ["Down-regulated", "downregulated", "bg-red-50 text-red-800"],
-                ] as const
-              ).map(([label, key, chip]) => (
-                <div key={key} className="mb-2">
-                  <div className="mb-1 text-xs text-[#3c4f3d]/70">{label}</div>
-                  <div className="flex flex-wrap gap-1">
-                    {strings(cell, key)
-                      .slice(0, 10)
-                      .map((gene) => (
-                        <span
-                          key={gene}
-                          className={`rounded px-1.5 py-0.5 font-mono text-[11px] ${chip}`}
-                        >
-                          {gene}
-                        </span>
-                      ))}
-                    {strings(cell, key).length === 0 && (
-                      <span className="text-xs text-[#3c4f3d]/50">none</span>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </>
-          )}
-        </div>
-      )}
-
       {(report.others.length > 0 || report.disclaimer) && (
-        <div className="rounded-md border border-[#3c4f3d]/10 bg-[#e9eeea]/30 p-4">
-          <h4 className="mb-3 text-sm font-medium text-[#3c4f3d]">Full report</h4>
-          <div className="space-y-3">
+        <div className="rounded-lg border border-ink/10 bg-page p-4 sm:p-5">
+          <h4 className="mb-3 text-sm font-semibold text-ink-strong">Full report</h4>
+          <div className="space-y-4">
             {report.others.map((section) => (
               <div key={section.title}>
-                <h5 className="text-xs font-medium text-[#3c4f3d]">
+                <h5 className="field-label mb-1">
                   {section.title}
                 </h5>
-                <p className="text-xs leading-relaxed whitespace-pre-wrap text-[#3c4f3d]/80">
+                <p className="text-sm leading-relaxed whitespace-pre-wrap text-ink">
                   {section.body}
                 </p>
               </div>
             ))}
           </div>
           {report.disclaimer && (
-            <p className="mt-3 text-[10px] text-[#3c4f3d]/50">{report.disclaimer}</p>
+            <p className="mt-4 text-xs text-ink/75">{report.disclaimer}</p>
           )}
         </div>
       )}
 
-      <details className="rounded-md border border-[#3c4f3d]/10 p-3">
-        <summary className="cursor-pointer text-xs font-medium text-[#3c4f3d]">
+      <details className="rounded-lg border border-ink/10 px-4 py-3">
+        <summary className="cursor-pointer rounded-sm text-sm font-medium text-ink outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
           Agent tool calls ({steps.length})
         </summary>
         <div className="mt-3 space-y-3">
@@ -400,21 +340,21 @@ function Results({ result }: { result: InvestigateResult }) {
             return (
               <div
                 key={i}
-                className="rounded-md border border-[#3c4f3d]/10 bg-[#e9eeea]/30 p-3"
+                className="rounded-lg border border-ink/10 bg-page p-3"
               >
-                <h4 className="mb-2 text-sm font-medium text-[#3c4f3d]">
+                <h4 className="mb-2 text-sm font-semibold text-ink-strong">
                   {i + 1}. {TOOL_LABELS[step.tool] ?? step.tool}
                 </h4>
                 {"error" in data ? (
-                  <p className="text-xs text-[#3c4f3d]/50">
+                  <p className="text-xs text-ink/75">
                     not available: {formatValue(data.error)}
                   </p>
                 ) : (
                   <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-xs">
                     {Object.entries(data).map(([key, value]) => (
                       <div key={key} className="contents">
-                        <dt className="text-[#3c4f3d]/70">{key}</dt>
-                        <dd className="break-all text-[#3c4f3d]">
+                        <dt className="font-mono text-ink/75">{key}</dt>
+                        <dd className="break-all text-ink">
                           <ResultValue value={value} />
                         </dd>
                       </div>
@@ -480,36 +420,42 @@ export default function VariantInvestigator({
   };
 
   return (
-    <Card className="gap-0 border-none bg-white py-0 shadow-sm">
-      <CardHeader className="pt-4 pb-2">
-        <CardTitle className="text-sm font-normal text-[#3c4f3d]/70">
-          Investigate variant
-        </CardTitle>
+    <Card className="relative overflow-hidden border-brand/20 shadow-[0_1px_2px_rgb(28_21_51/0.06),0_16px_40px_-12px_rgb(76_0_255/0.32)]">
+      <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand to-brand-pink" aria-hidden="true" />
+      <CardHeader>
+        <div className="flex items-center gap-3">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand">
+            <Bot className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <CardTitle className="text-lg">
+            Investigate variant
+          </CardTitle>
+        </div>
       </CardHeader>
-      <CardContent className="pb-4">
-        <p className="mb-4 text-xs text-[#3c4f3d]/80">
-          A Google ADK agent combines Evo2, ClinVar, Ensembl VEP, AlphaFold,
-          AlphaMissense and CellGemma into one report for {chromosome}.
+      <CardContent>
+        <p className="mb-5 text-sm text-ink/80">
+          A Google ADK agent combines Evo2, ClinVar, Ensembl VEP, AlphaFold and
+          AlphaMissense into one report for <span className="font-mono">{chromosome}</span>.
         </p>
         <div className="flex flex-wrap items-end gap-4">
           <div>
-            <label className="mb-1 block text-xs text-[#3c4f3d]/70">
+            <label className="field-label mb-1.5 block">
               Position
             </label>
             <Input
               value={position}
               onChange={(e) => setPosition(e.target.value)}
-              className="h-8 w-32 border-[#3c4f3d]/10 text-xs"
+              className="w-36 font-mono tabular-nums"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs text-[#3c4f3d]/70">
+            <label className="field-label mb-1.5 block">
               Alternative (variant)
             </label>
             <Input
               value={alternative}
               onChange={(e) => setAlternative(e.target.value.toUpperCase())}
-              className="h-8 w-32 border-[#3c4f3d]/10 text-xs"
+              className="w-36 font-mono"
               placeholder="e.g., T"
               maxLength={1}
             />
@@ -517,7 +463,7 @@ export default function VariantInvestigator({
           <Button
             disabled={isRunning}
             onClick={handleInvestigate}
-            className="h-8 cursor-pointer bg-[#3c4f3d] text-xs text-white hover:bg-[#3c4f3d]/90"
+            className="cursor-pointer bg-gradient-to-r from-brand to-brand-pink px-5 text-white hover:from-brand-hover hover:to-brand-pink/90"
           >
             {isRunning ? (
               <>
@@ -533,26 +479,26 @@ export default function VariantInvestigator({
           </Button>
         </div>
         {isRunning && (
-          <div className="mt-4 rounded-md bg-[#e9eeea]/40 p-3">
-            <p className="mb-2 text-xs font-medium text-[#3c4f3d]">
+          <div className="mt-5 rounded-lg border border-brand/15 bg-brand/[0.03] p-4">
+            <p className="mb-2 text-sm font-medium text-ink-strong">
               The agent is consulting:
             </p>
-            <ul className="grid gap-1 text-xs text-[#3c4f3d]/80 sm:grid-cols-2">
+            <ul className="grid gap-1.5 text-sm text-ink sm:grid-cols-2">
               {SOURCES.map((source) => (
                 <li key={source} className="flex items-center gap-2">
-                  <span className="h-2 w-2 animate-pulse rounded-full bg-[#3c4f3d]" />
+                  <span className="h-2 w-2 rounded-full bg-brand motion-safe:animate-pulse" />
                   {source}
                 </li>
               ))}
             </ul>
-            <p className="mt-2 text-xs text-[#3c4f3d]/60">
+            <p className="mt-3 text-xs text-ink/75">
               This can take a few minutes while the GPU models cold-start.
             </p>
           </div>
         )}
 
         {error && (
-          <div className="mt-4 rounded-md bg-red-50 p-3 text-xs text-red-600">
+          <div className="mt-5 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
             {error}
           </div>
         )}

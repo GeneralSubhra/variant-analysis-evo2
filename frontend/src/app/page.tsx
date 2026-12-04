@@ -1,7 +1,6 @@
 "use client";
-import Link from "next/link";
-import { Search, Dna, Heading1, Github, Sparkles } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Search, Dna, Github, ChevronRight } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
@@ -18,10 +17,10 @@ import {
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/components/ui/table";
 import GeneViewer from "~/components/gene-viewer";
-import CellGemmaStudio from "~/components/cellgemma-studio";
 
 type Mode = "browse" | "search";
-type AnalysisTool = "genome" | "cellgemma";
+
+const EXAMPLE_GENES = ["BRCA1", "TP53", "CFTR", "EGFR"];
 
 export default function HomePage() {
   const [genomes, setGenomes] = useState<GenomeAssemblyFromSearch[]>([]);
@@ -35,7 +34,15 @@ export default function HomePage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [mode, setMode] = useState<Mode>("search");
   const [starCount, setStarCount] = useState<number | null>(null);
-  const [analysisTool, setAnalysisTool] = useState<AnalysisTool>("genome");
+  const [searchCount, setSearchCount] = useState(0);
+  const resultsRef = useRef<HTMLDivElement>(null);
+
+  // Bring the results card into view after each search the user starts.
+  useEffect(() => {
+    if (searchCount === 0) return;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    resultsRef.current?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+  }, [searchCount]);
 
   useEffect(() => {
     fetch("https://api.github.com/repos/GeneralSubhra/variant-analysis-evo2")
@@ -131,10 +138,11 @@ export default function HomePage() {
     setMode(newMode);
   }
 
-  const loadBRCA1Example = () => {
+  const loadExample = (symbol: string) => {
     setMode("search");
-    setSearchQuery("BRCA1");
-    performGeneSearch("BRCA1", selectedGenome);
+    setSearchQuery(symbol);
+    setSearchCount((count) => count + 1);
+    performGeneSearch(symbol, selectedGenome);
 
   }
 
@@ -142,52 +150,43 @@ export default function HomePage() {
     if (e) e.preventDefault();
     if (!searchQuery.trim()) return;
     //perform gene search
+    setSearchCount((count) => count + 1);
     performGeneSearch(searchQuery, selectedGenome);
 
   }
 
+  // Display only: the gene whose symbol matches the query exactly goes first (sort is stable).
+  const query = searchQuery.trim().toUpperCase();
+  const displayedResults = mode === "search" && query
+    ? [...searchResults].sort((a, b) => Number(b.symbol.toUpperCase() === query) - Number(a.symbol.toUpperCase() === query))
+    : searchResults;
+
   return (
-    <div className="min-h-screen bg-[#e6e6e6]" >
-      <header className="border-b border-[#3c4f3d]/20 bg-white">
-        <div className="container mx-auto flex items-center justify-between px-6 py-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#4c00ff]/20 to-[#4c00ff]/5 shadow-sm ring-1 ring-[#4c00ff]/20">
-              <Dna className="h-6 w-6 text-[#4c00ff]" />
+    <div className="relative isolate flex min-h-screen flex-col">
+      <header className="sticky top-0 z-40 border-b border-ink/10 bg-white/80 backdrop-blur-md supports-[backdrop-filter]:bg-white/70">
+        <div className="container mx-auto flex h-16 items-center justify-between gap-3 px-4 sm:px-6">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand/20 to-brand/5 shadow-sm ring-1 ring-brand/20">
+              <Dna className="h-6 w-6 text-brand" />
             </div>
-            <div className="flex flex-col justify-center">
-              <h1 className="text-xl font-bold tracking-tight text-[#3c4f3d]">
-                Genomix<span className="text-[#4c00ff]">AI</span>
-              </h1>
-              <p className="text-xs font-bold tracking-wide text-[#3c4f3d]/60 uppercase">Genome &amp; Cell Response Analysis</p>
+            <div className="flex min-w-0 flex-col justify-center">
+              <div className="text-xl leading-tight font-bold tracking-tight text-ink-strong">
+                Genomix<span className="text-brand">AI</span>
+              </div>
+              <p className="truncate text-xs font-semibold tracking-wide text-ink/75 uppercase">DNA Variant Analysis</p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            <Button
-              variant={analysisTool === "genome" ? "default" : "outline"}
-              className={analysisTool === "genome" ? "bg-[#3c4f3d] text-white hover:bg-[#3c4f3d]/90" : "border-[#3c4f3d]/20 text-[#3c4f3d]"}
-              onClick={() => setAnalysisTool("genome")}
-            >
-              <Dna aria-hidden="true" />
-              Genome analysis
-            </Button>
-            <Button
-              variant={analysisTool === "cellgemma" ? "default" : "outline"}
-              className={analysisTool === "cellgemma" ? "bg-[#3c4f3d] text-white hover:bg-[#3c4f3d]/90" : "border-[#3c4f3d]/20 text-[#3c4f3d]"}
-              onClick={() => setAnalysisTool("cellgemma")}
-            >
-              <Sparkles aria-hidden="true" />
-              CellGemma
-            </Button>
+          <div className="flex shrink-0 items-center gap-2">
             <a
               href="https://github.com/GeneralSubhra/variant-analysis-evo2"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Open project on GitHub"
-              className="group flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 shadow-sm transition-all hover:border-gray-300 hover:bg-gray-50 hover:text-black hover:shadow-md"
+              className="group flex h-9 items-center gap-2 rounded-full border border-ink/15 bg-white px-3 text-sm font-medium text-ink shadow-xs outline-none hover:border-brand/30 hover:bg-brand-soft focus-visible:ring-[3px] focus-visible:ring-ring/50 motion-safe:transition-colors"
             >
-              <Github className="h-4 w-4 text-gray-500 transition-colors group-hover:text-black" />
+              <Github className="h-4 w-4 text-ink/75 group-hover:text-ink-strong" />
               {starCount !== null && (
-                <span className="font-semibold tabular-nums text-gray-900">
+                <span className="font-mono font-semibold tabular-nums text-ink-strong">
                   {starCount}
                 </span>
               )}
@@ -196,184 +195,217 @@ export default function HomePage() {
         </div>
       </header>
 
-      <main className="container mx-auto px-6 py-6">
-        {analysisTool === "cellgemma" ? (
-          <CellGemmaStudio />
-        ) : selectedGene ? (
-          <GeneViewer gene={selectedGene} genomeId={selectedGenome} onClose={() => setSelectedGene(null)} />) : (<> <Card className="mb-3 gap-0 border-none bg-white shadow-sm">
-            <CardHeader className="pt-4 pb-2">
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-sm font-normal text-[#3c4f3d]">
-                  Genome Assembly
-                </CardTitle>
-                <div className="text-sm font-light text-[#3c4f3d]/80">
-                  Organism : <span className="font-semibold">Human</span>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent className="pb-4">
-              <Select
-                value={selectedGenome}
-                onValueChange={handleGenomeChange}
-                disabled={isLoading}
-              >
-                <SelectTrigger className="h-9 w-full border-[#3c4f3d]">
-                  <SelectValue placeholder="Select a genome assembly" />
-                </SelectTrigger>
-                <SelectContent>
-                  {genomes.map((genome) => (
-                    <SelectItem key={genome.id} value={genome.id}>
-                      {genome.id} - {genome.name}
-                      {genome.active ? "(Active)" : ""}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {selectedGenome && (
-                <p className="mt-2 text-xs text-[#3c4f3d]">
-                  {
-                    genomes.find((genome) => genome.id === selectedGenome)
-                      ?.sourceName
-                  }
+      {!selectedGene && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[760px] overflow-hidden"
+        >
+          <div className="hero-dots absolute inset-0" />
+          <div className="absolute -top-32 left-[8%] h-80 w-80 rounded-full bg-brand/25 blur-3xl sm:h-[28rem] sm:w-[28rem]" />
+          <div className="absolute top-10 right-[4%] h-72 w-72 rounded-full bg-brand-pink/20 blur-3xl sm:h-96 sm:w-96" />
+          <div className="absolute top-[22rem] left-[40%] h-64 w-64 rounded-full bg-brand/10 blur-3xl" />
+        </div>
+      )}
+      <main className="container mx-auto flex-1 px-4 pt-6 pb-16 sm:px-6">
+        {selectedGene ? (
+          <GeneViewer gene={selectedGene} genomeId={selectedGenome} onClose={() => setSelectedGene(null)} />) : (<>
+            <div className="mx-auto max-w-3xl space-y-10 pt-6 sm:pt-12 lg:pt-16">
+              <section className="text-center">
+                <h1 className="rise text-3xl font-bold tracking-tight text-balance text-ink-strong [animation-delay:80ms] sm:text-4xl lg:text-5xl">
+                  From a DNA change to protein structure,{" "}
+                  <span className="bg-gradient-to-r from-brand to-brand-pink bg-clip-text text-transparent">in one report</span>
+                </h1>
+                <p className="rise mx-auto mt-5 max-w-2xl text-lg text-pretty text-ink/80 [animation-delay:160ms] sm:text-xl">
+                  An agent built on Google ADK and Gemini combines Evo2, ClinVar, AlphaFold and AlphaMissense to explain what a single DNA variant does.
                 </p>
-              )}
-            </CardContent>
-          </Card>
-            <Card className="mt-3 gap-0 border-none bg-white py-0 shadow-sm">
-              <CardHeader className="pt-4 pb-2">
-                <CardTitle className="text-sm font-normal text-[#3c4f3d]">Browse</CardTitle>
-              </CardHeader>
-              <CardContent className="pb-4">
-                <Tabs value={mode} onValueChange={(value) => switchMode(value as Mode)}>
-                  <TabsList className="mb-4 bg-[#e9eeea]">
-                    <TabsTrigger className="data-[state=active]:bg-white data-[state=active]:text-[#3c3d4f]" value="search">
-                      Search Genes
-                    </TabsTrigger>
-                    <TabsTrigger className="data-[state=active]:bg-white data-[state=active]:text-[#3c4f3d]" value="browse">
-                      Browse Chromosomes
-                    </TabsTrigger>
-                  </TabsList>
-                  <TabsContent value="search" className="mt-0">
-                    <div className="space-y-4">
-                      <form
-                        onSubmit={handleSearch}
-                        className="flex flex-col gap-3 sm:flex-row">
-                        <div className="relative flex-1">
-                          <Input
-                            type="text"
-                            placeholder="Enter gene symbol or name"
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            className="h-9 border-[#3c4f3d]"
-                          />
+
+                <Card className="rise mt-8 border-white/70 bg-white/80 text-left shadow-[0_1px_2px_rgb(28_21_51/0.06),0_24px_64px_-24px_rgb(76_0_255/0.35)] ring-1 ring-brand/10 backdrop-blur-xl [animation-delay:240ms]">
+                  <CardContent className="pt-5 sm:pt-6">
+                    <Tabs value={mode} onValueChange={(value) => switchMode(value as Mode)} className="gap-0">
+                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <TabsList className="w-full sm:w-fit">
+                          <TabsTrigger className="cursor-pointer px-3 text-ink/75 data-[state=active]:text-brand" value="search">
+                            Search Genes
+                          </TabsTrigger>
+                          <TabsTrigger className="cursor-pointer px-3 text-ink/75 data-[state=active]:text-brand" value="browse">
+                            Browse Chromosomes
+                          </TabsTrigger>
+                        </TabsList>
+                        <div className="flex min-w-0 items-center gap-2">
+                          <span className="field-label shrink-0">Genome Assembly</span>
+                          <Select
+                            value={selectedGenome}
+                            onValueChange={handleGenomeChange}
+                            disabled={isLoading}
+                          >
+                            <SelectTrigger className="min-w-0 flex-1 cursor-pointer bg-white sm:w-56 sm:flex-none">
+                              <SelectValue placeholder="Select a genome assembly" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {genomes.map((genome) => (
+                                <SelectItem key={genome.id} value={genome.id}>
+                                  {genome.id} - {genome.name}
+                                  {genome.active ? "(Active)" : ""}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+                      <TabsContent value="search" className="mt-5">
+                        <form
+                          onSubmit={handleSearch}
+                          className="flex gap-2">
+                          <div className="relative min-w-0 flex-1">
+                            <Search className="pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-ink/75" aria-hidden="true" />
+                            <Input
+                              type="text"
+                              placeholder="Enter gene symbol or name"
+                              aria-label="Gene symbol or name"
+                              value={searchQuery}
+                              onChange={(e) => setSearchQuery(e.target.value)}
+                              className="h-12 bg-white pl-11 text-base md:text-base"
+                            />
+                          </div>
                           <Button
                             type="submit"
-                            className="absolute top-0 right-0 h-full cursor-pointer rounded-l-none bg-[#3c4f3d] text-white hover:bg-[#3c4f3d]/90"
-                            size="icon"
+                            className="h-12 cursor-pointer px-5 text-base sm:px-7"
                             disabled={isLoading || !searchQuery.trim()}
                           >
-                            <Search className="h-4 w-4" />
-                            <span className="sr-only">Search</span>
+                            <Search className="h-4 w-4 sm:hidden" aria-hidden="true" />
+                            <span className="sr-only sm:not-sr-only">Search</span>
                           </Button>
+                        </form>
+                        <div className="mt-4 flex flex-wrap items-center gap-2">
+                          <span className="field-label mr-1">Try</span>
+                          {EXAMPLE_GENES.map((symbol) => (
+                            <Button
+                              key={symbol}
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              className="cursor-pointer rounded-full border-brand/15 bg-brand-soft font-mono text-brand hover:border-brand/30 hover:bg-brand-soft hover:text-brand-hover hover:shadow-sm motion-safe:transition motion-safe:hover:-translate-y-0.5"
+                              onClick={() => loadExample(symbol)}
+                            >
+                              {symbol}
+                            </Button>
+                          ))}
                         </div>
-                      </form>
-                      <Button
-                        variant="link"
-                        className="h-auto cursor-pointer p-0 text-[#3300ff] hover:text-[#3300ff]/70"
-                        onClick={loadBRCA1Example}
-                      >
-                        Try BRCA1 example
-                      </Button>
-                    </div>
-                  </TabsContent>
-                  <TabsContent value="browse" className="mt-0">
-                    <div className="max-h-[150px] overflow-y-auto pr-1">
-                      <div className="flex flex-wrap gap-2">
-                        {chromosomes.map((chromosome) => (
-                          <Button
-                            key={chromosome.name}
-                            variant="outline"
-                            size="sm"
-                            className={`h-8 cursor-pointer border-[#3c4f3d]/20 hover:bg-[#e9eeea] hover:text-[#3c4f3d] ${selectedChromosome === chromosome.name ? "text-[#3c4f3d] bg-[#e9eeea]" : ""}`}
-                            onClick={() => setSelectedChromosome(chromosome.name)}
-                          >
-                            {chromosome.name}
-                          </Button>
-                        ))}
-                      </div>
-                    </div>
-                  </TabsContent>
+                      </TabsContent>
+                      <TabsContent value="browse" className="mt-5">
+                        <div className="max-h-[150px] overflow-y-auto pr-1">
+                          <div className="flex flex-wrap gap-2">
+                            {chromosomes.map((chromosome) => (
+                              <Button
+                                key={chromosome.name}
+                                variant="outline"
+                                size="sm"
+                                className={`cursor-pointer border-ink/20 font-mono text-ink hover:bg-brand-soft hover:text-ink-strong ${selectedChromosome === chromosome.name ? "border-brand bg-brand text-white hover:bg-brand-hover hover:text-white" : "bg-white"}`}
+                                onClick={() => setSelectedChromosome(chromosome.name)}
+                              >
+                                {chromosome.name}
+                              </Button>
+                            ))}
+                          </div>
+                        </div>
+                      </TabsContent>
+                    </Tabs>
+                    <p className="mt-4 text-xs text-ink/75">
+                      Organism : <span className="font-semibold text-ink">Human</span>
+                      {selectedGenome && (
+                        <>
+                          {" · "}
+                          {
+                            genomes.find((genome) => genome.id === selectedGenome)
+                              ?.sourceName
+                          }
+                        </>
+                      )}
+                    </p>
+                  </CardContent>
+                </Card>
+              </section>
 
-                </Tabs>
-                {isLoading && <div className="flex justify-center py-4">
-                  <div className="h-6 w-6 animate-spin rounded-full border-[3px] border-[#3c4f3d]/30 border-t-[#de8243]"></div>
-
-                </div>}
-                {error && <div className="mt-4 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}
-                </div>}
-                {(searchResults.length > 0 && !isLoading) && (
-                  <div className="mt-6">
-                    <div className="mb-2">
-                      <h4 className="text-xs font-normal text-[#3c4f3d/70]">
+              {(mode === "browse" || searchCount > 0) && (
+                <div ref={resultsRef} className="scroll-mt-24">
+                  <Card>
+                    {searchResults.length > 0 && !isLoading && <CardHeader>
+                      <CardTitle>
                         {mode === "search" ? (
                           <>
                             Search Results:{" "}
-                            <span className="font-bold text-[#3c4f3d]">
+                            <span className="font-mono text-ink tabular-nums">
                               {searchResults.length} genes</span>
                           </>
                         ) : (
                           <>
-                            <>
-                              Genes on {selectedChromosome}:{" "}
-                              <span className="font-bold text-[#3c4f3d]">
-                                {searchResults.length} found
-                              </span>
-                            </></>
+                            Genes on <span className="font-mono">{selectedChromosome}</span>:{" "}
+                            <span className="font-mono text-ink tabular-nums">
+                              {searchResults.length} found
+                            </span>
+                          </>
                         )}
-                      </h4>
-                    </div>
-                    <div className="overflow-hidden rounded-md border border-[#3c4f3d]/5"></div>
-                    <Table>
-                      <TableHeader>
-                        <TableRow className="bg-[#e9eeea]/50 hover:bg-[#e9eeea]/80">
-                          <TableHead className="text-xs font-normal text-[#3c4f3d]/70">
-                            Symbol
-                          </TableHead>
-                          <TableHead className="text-xs font-normal text-[#3c4f3d]/70">
-                            Name
-                          </TableHead>
-                          <TableHead className="text-xs font-normal text-[#3c4f3d]/70">
-                            Location
-                          </TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {searchResults.map((gene, index) => (
-                          <TableRow key={`${gene.symbol}-${index}`} className="cursor-pointer border-b border-[#3c4f3d]/10 hover:bg-[#e9eeea]/50"
-                            onClick={() => setSelectedGene(gene)}
-                          >
-                            <TableCell className="py-2 font-medium text-[#3c4f3d]">{gene.symbol}</TableCell>
-                            <TableCell className="py-2 font-medium text-[#3c4f3d]">{gene.name}</TableCell>
-                            <TableCell className="py-2 font-medium text-[#3c4f3d]">{gene.chrom}</TableCell>
-                          </TableRow>
-                        ))}
-                      </TableBody>
-
-                    </Table>
-
-
-                  </div>
-                )}
-                {!isLoading && !error && searchResults.length === 0 && (
-                  <div className="flex h-48 flex-col items-center justify-center text-center text-gray-500">
-                    <Search className="mb-4 h-10 w-10 text-gray-600" />
-                    <p className="text-sm leading-relaxed">{mode === "search" ? "Enter a gene or symbol and click search" : selectedChromosome ? "No genes found on this chromosome" : "Select a chromosome and click search"}</p>
-                  </div>
-                )}
-
-              </CardContent>
-
-            </Card>
+                      </CardTitle>
+                    </CardHeader>}
+                    <CardContent className={searchResults.length > 0 && !isLoading ? "" : "pt-5 sm:pt-6"}>
+                      {error && <div className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}
+                      </div>}
+                      {isLoading ? (
+                        <div className="overflow-hidden rounded-lg border border-ink/10" aria-busy="true">
+                          {Array.from({ length: 5 }, (_, i) => (
+                            <div key={i} className="flex items-center gap-4 border-b border-ink/10 px-4 py-4 last:border-0 motion-safe:animate-pulse">
+                              <div className="h-6 w-16 rounded-md bg-ink/10" />
+                              <div className="h-4 flex-1 rounded bg-ink/10" />
+                              <div className="h-4 w-12 rounded bg-ink/10" />
+                            </div>
+                          ))}
+                        </div>
+                      ) : searchResults.length > 0 ? (
+                        <div className="overflow-hidden rounded-lg border border-ink/10">
+                          <Table>
+                            <TableHeader>
+                              <TableRow className="bg-brand-soft hover:bg-brand-soft">
+                                <TableHead className="field-label h-10 px-4">
+                                  Symbol
+                                </TableHead>
+                                <TableHead className="field-label h-10 px-4">
+                                  Name
+                                </TableHead>
+                                <TableHead className="field-label h-10 px-4">
+                                  Location
+                                </TableHead>
+                                <TableHead className="w-8 px-2"><span className="sr-only">Open</span></TableHead>
+                              </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                              {displayedResults.map((gene, index) => (
+                                <TableRow key={`${gene.symbol}-${index}`} className="group cursor-pointer border-b border-ink/10 hover:bg-brand-soft/40"
+                                  onClick={() => setSelectedGene(gene)}
+                                >
+                                  <TableCell className="px-4 py-3">
+                                    <span className="inline-flex rounded-md bg-brand-soft px-2 py-0.5 font-mono text-sm font-semibold text-ink-strong group-hover:bg-brand group-hover:text-white">{gene.symbol}</span>
+                                  </TableCell>
+                                  <TableCell className="min-w-40 px-4 py-3 text-sm whitespace-normal text-ink">{gene.name}</TableCell>
+                                  <TableCell className="px-4 py-3 font-mono text-sm text-ink/80 tabular-nums">{gene.chrom}</TableCell>
+                                  <TableCell className="px-2 py-3">
+                                    <ChevronRight className="h-4 w-4 text-ink/30 group-hover:text-brand" aria-hidden="true" />
+                                  </TableCell>
+                                </TableRow>
+                              ))}
+                            </TableBody>
+                          </Table>
+                        </div>
+                      ) : !error && (
+                        <div className="flex h-40 flex-col items-center justify-center rounded-lg border border-dashed border-ink/20 text-center">
+                          <Search className="mb-3 h-8 w-8 text-ink/30" aria-hidden="true" />
+                          <p className="text-sm text-ink/75">{mode === "search" ? "Enter a gene or symbol and click search" : selectedChromosome ? "No genes found on this chromosome" : "Select a chromosome and click search"}</p>
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+                </div>
+              )}
+            </div>
           </>
         )}
 

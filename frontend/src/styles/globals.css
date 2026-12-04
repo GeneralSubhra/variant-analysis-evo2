@@ -6,6 +6,16 @@
 @theme {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif,
     "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo,
+    Consolas, monospace;
+
+  --color-brand: #4c00ff;
+  --color-brand-hover: #3d00cc;
+  --color-brand-soft: #efeaff;
+  --color-brand-pink: #c026d3;
+  --color-ink-strong: #1c1533;
+  --color-ink: #3d3560;
+  --color-page: #f7f5fd;
 }
 
 @theme inline {
@@ -52,23 +62,23 @@
 :root {
   --radius: 0.625rem;
   --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --foreground: var(--color-ink-strong);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: var(--color-ink-strong);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
+  --primary: var(--color-brand);
+  --primary-foreground: #ffffff;
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --muted: var(--color-brand-soft);
+  --muted-foreground: color-mix(in srgb, var(--color-ink) 75%, transparent);
+  --accent: var(--color-brand-soft);
+  --accent-foreground: var(--color-ink-strong);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --border: color-mix(in srgb, var(--color-ink) 10%, transparent);
+  --input: color-mix(in srgb, var(--color-ink) 20%, transparent);
+  --ring: var(--color-brand);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -123,6 +133,37 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply text-foreground;
+    background:
+      radial-gradient(ellipse 90% 480px at 50% -80px, color-mix(in srgb, var(--color-brand) 12%, transparent), transparent),
+      var(--color-page);
+  }
+}
+
+@layer components {
+  .field-label {
+    @apply text-ink/75 text-xs font-medium tracking-wide uppercase;
+  }
+
+  .hero-dots {
+    background-image: radial-gradient(
+      color-mix(in srgb, var(--color-brand) 22%, transparent) 1px,
+      transparent 1px
+    );
+    background-size: 22px 22px;
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 25%, black, transparent);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rise {
+    animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   }
 }

@@ -213,25 +213,44 @@ export default function GeneViewer({
     }
   };
 
+  const titleBar = (
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-5">
+      <Button
+        variant="outline"
+        className="w-fit cursor-pointer border-ink/20 bg-white text-ink"
+        onClick={onClose}
+      >
+        <ArrowLeft className="h-4 w-4" />
+        Back to results
+      </Button>
+      <div className="min-w-0">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <h1 className="text-3xl font-semibold tracking-tight text-ink-strong">
+            {gene.symbol}
+          </h1>
+          <span className="rounded-full bg-brand-soft px-2.5 py-0.5 font-mono text-sm font-medium text-brand">
+            {gene.chrom}
+          </span>
+        </div>
+        <p className="mt-1 text-sm text-ink/80">{gene.name}</p>
+      </div>
+    </div>
+  );
+
   if (isLoading) {
     return (
-      <div className="flex h-64 items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-gray-300 border-t-gray-800"></div>
+      <div className="space-y-6">
+        {titleBar}
+        <div className="flex h-64 items-center justify-center">
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-ink/20 border-t-ink"></div>
+        </div>
       </div>
     );
   }
 
   return (
     <div className="space-y-6">
-      <Button
-        variant="ghost"
-        size="sm"
-        className="cursor-pointer text-[#3c4f3d] hover:bg-[#e9eeea]/70"
-        onClick={onClose}
-      >
-        <ArrowLeft className="mr-2 h-4 w-4" />
-        Back to results
-      </Button>
+      {titleBar}
 
       <VariantAnalysis
         ref={variantAnalysisRef}

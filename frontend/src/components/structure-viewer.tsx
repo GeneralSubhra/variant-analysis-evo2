@@ -51,7 +51,7 @@ export default function StructureViewer({
       );
       v.addLabel(
         label,
-        { backgroundColor: "#3c4f3d", fontColor: "white", fontSize: 12 },
+        { backgroundColor: "#1c1533", fontColor: "white", fontSize: 12 },
         { resi: residue, atom: "CA" },
       );
       v.zoomTo({ resi: residue });
@@ -71,7 +71,7 @@ export default function StructureViewer({
 
   if (error) {
     return (
-      <div className="rounded-md bg-red-50 p-3 text-xs text-red-600">
+      <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
         {error}
       </div>
     );
@@ -81,9 +81,9 @@ export default function StructureViewer({
     <div>
       <div
         ref={containerRef}
-        className="relative h-[360px] w-full overflow-hidden rounded-md border border-[#3c4f3d]/10 bg-white"
+        className="relative h-[300px] w-full overflow-hidden rounded-lg border border-ink/10 bg-white sm:h-[360px]"
       />
-      <div className="mt-1 flex flex-wrap gap-3 text-[10px] text-[#3c4f3d]/70">
+      <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-ink/75">
         <span><span className="text-[#0053D6]">■</span> pLDDT &gt; 90</span>
         <span><span className="text-[#65CBF3]">■</span> 70–90</span>
         <span><span className="text-[#FFDB13]">■</span> 50–70</span>

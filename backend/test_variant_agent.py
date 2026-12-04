@@ -35,9 +35,8 @@ def test_structure_evidence():
 
 def test_endpoint_errors_hide_url(monkeypatch):
     monkeypatch.setenv("EVO2_ENDPOINT", "http://127.0.0.1:9/x")
-    monkeypatch.setenv("CELLGEMMA_ENDPOINT", "http://127.0.0.1:9/x")
-    for r in (agent.score_variant_evo2("chr17", 43106487, "C", "hg38"), agent.predict_knockdown_cellgemma("BRCA1")):
-        assert "127.0.0.1" not in r["error"] and "http" not in r["error"]
+    r = agent.score_variant_evo2("chr17", 43106487, "C", "hg38")
+    assert "127.0.0.1" not in r["error"] and "http" not in r["error"]
 
 
 class ScriptedLlm(BaseLlm):

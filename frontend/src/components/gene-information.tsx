@@ -16,47 +16,47 @@ export function GeneInformation({
     geneBounds: GeneBounds | null;
 }) {
     return (
-        <Card className="gap-0 border-none bg-white py-0 shadow-sm">
-            <CardHeader className="pt-4 pb-2">
-                <CardTitle className="text-sm font-normal text-[#3c4f3d]/70">
+        <Card>
+            <CardHeader>
+                <CardTitle>
                     Gene Information
                 </CardTitle>
             </CardHeader>
-            <CardContent className="pb-4">
-                <div className="grid gap-4 md:grid-cols-2">
-                    <div className="space-y-2">
+            <CardContent>
+                <div className="grid gap-6 md:grid-cols-2">
+                    <div className="space-y-3">
                         <div className="flex">
-                            <span className="min-28 w-28 text-xs text-[#3c4f3d]/70">
+                            <span className="w-28 shrink-0 text-sm text-ink/75">
                                 Symbol:
                             </span>
-                            <span className="text-xs">{gene.symbol}</span>
+                            <span className="font-mono text-sm font-semibold">{gene.symbol}</span>
                         </div>
                         <div className="flex">
-                            <span className="min-28 w-28 text-xs text-[#3c4f3d]/70">
+                            <span className="w-28 shrink-0 text-sm text-ink/75">
                                 Name:
                             </span>
-                            <span className="text-xs">{gene.name}</span>
+                            <span className="text-sm">{gene.name}</span>
                         </div>
                         {gene.description && gene.description !== gene.name && (
                             <div className="flex">
-                                <span className="min-28 w-28 text-xs text-[#3c4f3d]/70">
+                                <span className="w-28 shrink-0 text-sm text-ink/75">
                                     Description:
                                 </span>
-                                <span className="text-xs">{gene.description}</span>
+                                <span className="text-sm">{gene.description}</span>
                             </div>
                         )}
                         <div className="flex">
-                            <span className="min-28 w-28 text-xs text-[#3c4f3d]/70">
+                            <span className="w-28 shrink-0 text-sm text-ink/75">
                                 Chromosome:
                             </span>
-                            <span className="text-xs">{gene.chrom}</span>
+                            <span className="font-mono text-sm">{gene.chrom}</span>
                         </div>
                         {geneBounds && (
                             <div className="flex">
-                                <span className="min-28 w-28 text-xs text-[#3c4f3d]/70">
+                                <span className="w-28 shrink-0 text-sm text-ink/75">
                                     Position:
                                 </span>
-                                <span className="text-xs">
+                                <span className="font-mono text-sm tabular-nums">
                                     {Math.min(geneBounds.min, geneBounds.max).toLocaleString()} -{" "}
                                     {Math.max(geneBounds.min, geneBounds.max).toLocaleString()} (
                                     {Math.abs(
@@ -69,17 +69,17 @@ export function GeneInformation({
                             </div>
                         )}
                     </div>
-                    <div className="space-y-2">
+                    <div className="space-y-3">
                         {gene.gene_id && (
                             <div className="flex">
-                                <span className="min-28 w-28 text-xs text-[#3c4f3d]/70">
+                                <span className="w-28 shrink-0 text-sm text-ink/75">
                                     Gene ID:
                                 </span>
-                                <span className="text-xs">
+                                <span className="text-sm">
                                     <a
                                         href={`https://www.ncbi.nlm.nih.gov/gene/${gene.gene_id}`}
                                         target="_blank"
-                                        className="flex items-center text-blue-600 hover:underline"
+                                        className="flex items-center rounded-sm font-mono text-brand underline underline-offset-4 outline-none hover:text-brand-hover focus-visible:ring-[3px] focus-visible:ring-ring/50"
                                     >
                                         {gene.gene_id}
                                         <ExternalLink className="ml-1 inline-block h-3 w-3" />
@@ -89,10 +89,10 @@ export function GeneInformation({
                         )}
                         {geneDetail?.organism && (
                             <div className="flex">
-                                <span className="w-28 text-xs text-[#3c4f3d]/70">
+                                <span className="w-28 shrink-0 text-sm text-ink/75">
                                     Organism:
                                 </span>
-                                <span className="text-xs">
+                                <span className="text-sm">
                                     {geneDetail.organism.scientificname}{" "}
                                     {geneDetail.organism.commonname &&
                                         ` (${geneDetail.organism.commonname})`}
@@ -101,11 +101,11 @@ export function GeneInformation({
                         )}
 
                         {geneDetail?.summary && (
-                            <div className="mt-4">
-                                <h3 className="mb-2 text-xs font-medium text-[#3c4f3d]">
+                            <div className="mt-5">
+                                <h3 className="field-label mb-2">
                                     Summary:
                                 </h3>
-                                <p className="text-xs leading-relaxed text-[#3c4f3d]/80">
+                                <p className="text-sm leading-relaxed text-ink">
                                     {geneDetail.summary}
                                 </p>
                             </div>

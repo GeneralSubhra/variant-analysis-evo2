@@ -193,37 +193,10 @@ def get_structure_evidence(uniprot: str, protein_position: int, ref_aa: str, alt
         return {"error": f"AlphaFold lookup failed: {e}"}
 
 
-def predict_knockdown_cellgemma(target_gene: str, dataset: str = "k562") -> dict:
-    """Predict the expression response to a CRISPR knockdown of a gene with CellGemma.
-
-    Args:
-        target_gene: Gene symbol to knock down, e.g. "BRCA1".
-        dataset: Cell-line dataset: one of "hepg2", "jurkat", "k562", "rpe1", "vcc".
-
-    Returns:
-        {"dataset", "target_gene", "upregulated", "downregulated", "top_expression_changes"} (first 10 of each), or {"error": ...}.
-    """
-    url = os.environ.get("CELLGEMMA_ENDPOINT")
-    if not url:
-        return {"error": "CellGemma endpoint not configured"}
-    data = _post_modal("CellGemma", url, {
-        "perturbation_type": "knockdown", "dataset": dataset, "sample_index": 0, "target_gene": target_gene}, 900)
-    if "error" in data:
-        return data
-    return {
-        "dataset": data.get("dataset", dataset),
-        "target_gene": target_gene,
-        "upregulated": data.get("upregulated", [])[:10],
-        "downregulated": data.get("downregulated", [])[:10],
-        "top_expression_changes": data.get("top_expression_changes", [])[:10],
-    }
-
-
 INSTRUCTION = """You investigate one human DNA variant using tools.
 
 For every variant, call map_variant_to_protein, lookup_clinvar and score_variant_evo2.
 Call get_structure_evidence only when map_variant_to_protein returned a uniprot accession, a protein_position, and ref_aa and alt_aa that differ (equal means a synonymous variant: say so).
-Call predict_knockdown_cellgemma for the mapped gene_symbol (if there is one). Describe its result as an approximation of complete loss of the gene, not of this specific variant.
 
 Rules:
 - Never state a number or classification that did not come from a tool result.
@@ -234,7 +207,6 @@ Finish with a short plain-text report, no markdown, with these labelled sections
 Sequence (Evo2):
 Clinical (ClinVar):
 Protein (AlphaFold/AlphaMissense):
-Cell (CellGemma):
 Overall:
 End with exactly this line: Research and education use only, not clinical advice."""
 
@@ -242,6 +214,5 @@ root_agent = Agent(
     name="variant_investigator",
     model=os.environ.get("GEMINI_MODEL", DEFAULT_MODEL),
     instruction=INSTRUCTION,
-    tools=[score_variant_evo2, lookup_clinvar, map_variant_to_protein, get_structure_evidence,
-           predict_knockdown_cellgemma],
+    tools=[score_variant_evo2, lookup_clinvar, map_variant_to_protein, get_structure_evidence],
 )

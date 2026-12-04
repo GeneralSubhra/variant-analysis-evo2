@@ -101,48 +101,48 @@ export default function KnownVariants({
         }
     };
     return (
-        <Card className="gap-0 border-none bg-white py-0 shadow-sm">
-            <CardHeader className="flex flex-row items-center justify-between pt-4 pb-2">
-                <CardTitle className="text-sm font-normal text-[#3c4f3d]/70">
+        <Card>
+            <CardHeader className="flex flex-row items-center justify-between gap-3">
+                <CardTitle>
                     Known Variants in Gene from ClinVar
                 </CardTitle>
                 <Button
-                    variant="ghost"
+                    variant="outline"
                     size="sm"
                     onClick={refreshVariants}
                     disabled={isLoadingClinvar}
-                    className="h-7 cursor-pointer text-xs text-[#3c4f3d] hover:bg-[#e9eeea]/70"
+                    className="cursor-pointer border-ink/20 bg-white text-ink hover:bg-brand-soft"
                 >
-                    <RefreshCw className="mr-1 h-3 w-3" />
+                    <RefreshCw className="h-3.5 w-3.5" />
                     Refresh
                 </Button>
             </CardHeader>
-            <CardContent className="pb-4">
+            <CardContent>
                 {clinvarError && (
-                    <div className="mb-4 rounded-md bg-red-50 p-3 text-xs text-red-600">
+                    <div className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
                         {clinvarError}
                     </div>
                 )}
 
                 {isLoadingClinvar ? (
-                    <div className="flex justify-center py-6">
-                        <div className="h-5 w-5 animate-spin rounded-full border-2 border-[#3c4f3d]/30 border-t-[#3c4f3d]"></div>
+                    <div className="flex h-48 items-center justify-center rounded-lg border border-ink/10">
+                        <div className="h-6 w-6 animate-spin rounded-full border-2 border-ink/30 border-t-ink"></div>
                     </div>
                 ) : clinvarVariants.length > 0 ? (
-                    <div className="h-96 max-h-96 overflow-y-scroll rounded-md border border-[#3c4f3d]/5">
+                    <div className="h-96 max-h-96 overflow-y-auto rounded-lg border border-ink/10">
                         <Table>
                             <TableHeader className="sticky top-0 z-10">
-                                <TableRow className="bg-[#e9eeea]/80 hover:bg-[#e9eeea]/30">
-                                    <TableHead className="py-2 text-xs font-medium text-[#3c4f3d]">
+                                <TableRow className="bg-brand-soft hover:bg-brand-soft">
+                                    <TableHead className="field-label h-10 bg-brand-soft px-4">
                                         Variant
                                     </TableHead>
-                                    <TableHead className="py-2 text-xs font-medium text-[#3c4f3d]">
+                                    <TableHead className="field-label h-10 bg-brand-soft px-4">
                                         Type
                                     </TableHead>
-                                    <TableHead className="py-2 text-xs font-medium text-[#3c4f3d]">
+                                    <TableHead className="field-label h-10 bg-brand-soft px-4">
                                         Clinical Significance
                                     </TableHead>
-                                    <TableHead className="py-2 text-xs font-medium text-[#3c4f3d]">
+                                    <TableHead className="field-label h-10 bg-brand-soft px-4">
                                         Actions
                                     </TableHead>
                                 </TableRow>
@@ -151,18 +151,18 @@ export default function KnownVariants({
                                 {clinvarVariants.map((variant) => (
                                     <TableRow
                                         key={variant.clinvar_id}
-                                        className="border-b border-[#3c4f3d]/5"
+                                        className="border-b border-ink/10 hover:bg-brand-soft/40"
                                     >
-                                        <TableCell className="py-2">
-                                            <div className="text-xs font-medium text-[#3c4f3d]">
+                                        <TableCell className="min-w-40 px-4 py-3 whitespace-normal">
+                                            <div className="text-sm font-medium [overflow-wrap:anywhere] text-ink-strong">
                                                 {variant.title}
                                             </div>
-                                            <div className="mt-1 flex items-center gap-1 text-xs text-[#3c4f3d]/70">
-                                                <p>Location: {variant.location}</p>
+                                            <div className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-ink/75">
+                                                <p>Location: <span className="font-mono tabular-nums">{variant.location}</span></p>
                                                 <Button
                                                     variant="link"
                                                     size="sm"
-                                                    className="h-6 cursor-pointer px-0 text-xs text-[#de8246] hover:text-[#de8246]/80"
+                                                    className="h-6 cursor-pointer px-0 text-xs text-brand underline-offset-4 hover:text-brand-hover hover:underline"
                                                     onClick={() =>
                                                         window.open(
                                                             `https://www.ncbi.nlm.nih.gov/clinvar/variation/${variant.clinvar_id}`,
@@ -171,16 +171,16 @@ export default function KnownVariants({
                                                     }
                                                 >
                                                     View in ClinVar
-                                                    <ExternalLink className="ml-1 inline-block h-2 w-2" />
+                                                    <ExternalLink className="inline-block h-3 w-3" />
                                                 </Button>
                                             </div>
                                         </TableCell>
-                                        <TableCell className="py-2 text-xs">
+                                        <TableCell className="min-w-24 px-4 py-3 text-sm whitespace-normal text-ink">
                                             {variant.variation_type}
                                         </TableCell>
-                                        <TableCell className="py-2 text-xs">
+                                        <TableCell className="px-4 py-3 text-xs whitespace-normal">
                                             <div
-                                                className={`w-fit rounded-md px-2 py-1 text-center font-normal ${getClassificationColorClasses(variant.classification)}`}
+                                                className={`w-fit max-w-48 rounded-md px-2 py-1 font-medium ${getClassificationColorClasses(variant.classification)}`}
                                             >
                                                 {variant.classification || "Unknown"}
                                             </div>
@@ -195,7 +195,7 @@ export default function KnownVariants({
                                                 </div>
                                             )}
                                         </TableCell>
-                                        <TableCell className="py-2 text-xs">
+                                        <TableCell className="px-4 py-3 text-xs">
                                             <div className="flex flex-col items-end gap-1">
                                                 {variant.variation_type
                                                     .toLowerCase()
@@ -204,13 +204,13 @@ export default function KnownVariants({
                                                         <Button
                                                             variant="outline"
                                                             size="sm"
-                                                            className="h-7 cursor-pointer border-[#3c4f3d]/20 bg-[#e9eeea] px-3 text-xs text-[#3c4f3d] hover:bg-[#3c4f3d]/10"
+                                                            className="cursor-pointer border-ink/20 bg-white px-3 text-xs text-ink hover:bg-brand-soft"
                                                             disabled={variant.isAnalyzing}
                                                             onClick={() => analyzeVariant(variant)}
                                                         >
                                                             {variant.isAnalyzing ? (
                                                                 <>
-                                                                    <span className="mr-1 inline-block h-3 w-3 animate-spin rounded-full border-2 border-[#3c4f3d]/30 border-t-[#3c4f3d]"></span>
+                                                                    <span className="mr-1 inline-block h-3 w-3 animate-spin rounded-full border-2 border-ink/30 border-t-ink"></span>
                                                                     Analyzing...
                                                                 </>
                                                             ) : (
@@ -224,7 +224,7 @@ export default function KnownVariants({
                                                         <Button
                                                             variant="outline"
                                                             size="sm"
-                                                            className="h-7 cursor-pointer border-green-200 bg-green-50 px-3 text-xs text-green-700 hover:bg-green-100"
+                                                            className="cursor-pointer border-green-200 bg-green-50 px-3 text-xs text-green-700 hover:bg-green-100"
                                                             onClick={() => showComparison(variant)}
                                                         >
                                                             <BarChart2 className="mr-1 inline-block h-3 w-3" />
@@ -240,9 +240,9 @@ export default function KnownVariants({
                         </Table>
                     </div>
                 ) : (
-                    <div className="flex h-48 flex-col items-center justify-center text-center text-gray-400">
-                        <Search className="mb-4 h-10 w-10 text-gray-300" />
-                        <p className="text-sm leading-relaxed">
+                    <div className="flex h-40 flex-col items-center justify-center rounded-lg border border-dashed border-ink/20 text-center">
+                        <Search className="mb-3 h-8 w-8 text-ink/30" />
+                        <p className="text-sm text-ink/75">
                             No ClinVar variants found for this gene.
                         </p>
                     </div>

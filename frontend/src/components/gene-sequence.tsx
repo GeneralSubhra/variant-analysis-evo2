@@ -251,7 +251,7 @@ export function GeneSequence({
 
             lines.push(
                 <div key={i} className="flex">
-                    <div className="mr-2 w-20 text-right text-gray-500 select-none">
+                    <div className="mr-3 w-20 shrink-0 text-right text-ink/75 tabular-nums select-none">
                         {lineStartPos.toLocaleString()}
                     </div>
                     <div className="flex-1 tracking-wide">{colorizedChars}</div>
@@ -263,29 +263,29 @@ export function GeneSequence({
     }, [sequenceData, sequenceRange, onSequenceClick]);
 
     return (
-        <Card className="gap-0 border-none bg-white py-0 shadow-sm">
-            <CardHeader className="pt-4 pb-2">
-                <CardTitle className="text-sm font-normal text-[#3c4f3d]/70">
+        <Card>
+            <CardHeader>
+                <CardTitle>
                     Gene Sequence
                 </CardTitle>
             </CardHeader>
 
-            <CardContent className="pb-4">
+            <CardContent>
                 {geneBounds && (
                     <div className="mb-4 flex flex-col">
-                        <div className="mb-2 flex flex-col items-center justify-between text-xs sm:flex-row">
-                            <span className="flex items-center gap-1 text-[#3c4f3d]/70">
+                        <div className="mb-3 flex flex-col items-center justify-between gap-1 font-mono text-xs tabular-nums sm:flex-row">
+                            <span className="flex items-center gap-1 text-ink/75">
                                 <p className="sm:hidden">From: </p>
                                 <p>
                                     {Math.min(geneBounds.min, geneBounds.max).toLocaleString()}
                                 </p>
                             </span>
-                            <span className="text-[#3c4f3d]/70">
+                            <span className="rounded-full bg-brand-soft px-2.5 py-0.5 font-medium text-ink">
                                 Selected: {parseInt(startPosition || "0").toLocaleString()} -{" "}
                                 {parseInt(endPosition || "0").toLocaleString()} (
                                 {currentRangeSize.toLocaleString()} bp)
                             </span>
-                            <span className="flex items-center gap-1 text-[#3c4f3d]/70">
+                            <span className="flex items-center gap-1 text-ink/75">
                                 <p className="sm:hidden">To: </p>
                                 <p>
                                     {Math.max(geneBounds.min, geneBounds.max).toLocaleString()}
@@ -301,11 +301,11 @@ export function GeneSequence({
                                     className="relative h-6 w-full cursor-pointer"
                                 >
                                     {/* Track background */}
-                                    <div className="absolute top-1/2 h-2 w-full -translate-y-1/2 rounded-full bg-[#e9eeea]"></div>
+                                    <div className="absolute top-1/2 h-2 w-full -translate-y-1/2 rounded-full bg-brand-soft"></div>
 
                                     {/* Selected range */}
                                     <div
-                                        className="absolute top-1/2 h-2 -translate-y-1/2 cursor-grab rounded-full bg-[#3c4f3d] active:cursor-grabbing"
+                                        className="absolute top-1/2 h-2 -translate-y-1/2 cursor-grab rounded-full bg-brand active:cursor-grabbing"
                                         style={{
                                             left: `${sliderValues.start}%`,
                                             width: `${sliderValues.end - sliderValues.start}%`,
@@ -314,20 +314,20 @@ export function GeneSequence({
                                     ></div> 
                                     {/* Start handle */}
                                     <div
-                                        className="absolute top-1/2 flex h-6 w-6 -translate-x-1/2 -translate-y-1/2 cursor-grab items-center justify-center rounded-full border-2 border-[#3d4f3d] bg-white shadow active:cursor-grabbing"
+                                        className="absolute top-1/2 flex h-6 w-6 -translate-x-1/2 -translate-y-1/2 cursor-grab items-center justify-center rounded-full border-2 border-brand bg-white shadow active:cursor-grabbing"
                                         style={{ left: `${sliderValues.start}%` }}
                                         onMouseDown={(e) => handleMouseDown(e, "start")}
                                     >
-                                        <div className="h-3 w-1 rounded-full bg-[#3d4f3d]"></div>
+                                        <div className="h-3 w-1 rounded-full bg-brand"></div>
                                     </div>
 
                                     {/* End handle */}
                                     <div
-                                        className="absolute top-1/2 flex h-6 w-6 -translate-x-1/2 -translate-y-1/2 cursor-grab items-center justify-center rounded-full border-2 border-[#3d4f3d] bg-white shadow active:cursor-grabbing"
+                                        className="absolute top-1/2 flex h-6 w-6 -translate-x-1/2 -translate-y-1/2 cursor-grab items-center justify-center rounded-full border-2 border-brand bg-white shadow active:cursor-grabbing"
                                         style={{ left: `${sliderValues.end}%` }}
                                         onMouseDown={(e) => handleMouseDown(e, "end")}
                                     >
-                                        <div className="h-3 w-1 rounded-full bg-[#3d4f3d]"></div>
+                                        <div className="h-3 w-1 rounded-full bg-brand"></div>
                                     </div>
                                 </div>
                             </div>
@@ -335,33 +335,33 @@ export function GeneSequence({
                             {/* Position controls */}
                             <div className="flex flex-col space-y-4 sm:flex-row sm:items-center sm:justify-between sm:space-y-0">
                                 <div className="flex items-center gap-2">
-                                    <span className="text-xs text-[#3c4f3d]/70">Start:</span>
+                                    <span className="field-label">Start:</span>
                                     <Input
                                         value={startPosition}
                                         onChange={(e) => onStartPositionChange(e.target.value)}
                                         type="text"
                                         inputMode="numeric"
                                         pattern="[0-9]*"
-                                        className="h-7 w-full border-[#3c4f3d]/10 text-xs sm:w-28"
+                                        className="w-full font-mono tabular-nums sm:w-32"
                                     />
                                 </div>
                                 <Button
                                     size="sm"
                                     disabled={isLoading}
                                     onClick={onSequenceLoadRequest}
-                                    className="h-7 w-full cursor-pointer bg-[#3c4f3d] text-xs text-white hover:bg-[#3c4f3d]/90 sm:w-auto"
+                                    className="h-9 w-full cursor-pointer px-4 sm:w-auto"
                                 >
                                     {isLoading ? "Loading..." : "Load sequence"}
                                 </Button>
                                 <div className="flex items-center gap-2">
-                                    <span className="text-xs text-[#3c4f3d]/70">End:</span>
+                                    <span className="field-label">End:</span>
                                     <Input
                                         value={endPosition}
                                         onChange={(e) => onEndPositionChange(e.target.value)}
                                         type="text"
                                         inputMode="numeric"
                                         pattern="[0-9]*"
-                                        className="h-7 w-full border-[#3c4f3d]/10 text-xs sm:w-28"
+                                        className="w-full font-mono tabular-nums sm:w-32"
                                     />
                                 </div>
                             </div>
@@ -369,29 +369,29 @@ export function GeneSequence({
                     </div>
                 )}
 
-                <div className="mb-2 flex items-center justify-between text-xs">
-                    <span className="text-[#3c4f3d]/70">
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs">
+                    <span className="text-ink/75">
                         {geneDetail?.genomicinfo?.[0]?.strand === "+"
                             ? "Forward strand (5' -> 3')"
                             : geneDetail?.genomicinfo?.[0]?.strand === "-"
                                 ? "Reverse strand (3' <- 5')"
                                 : "Strand information not available"}
                     </span>
-                    <span className="text-[#3c4f3d]/70">
+                    <span className="text-ink/75">
                         Maximum window size: {maxViewRange.toLocaleString()} bp
                     </span>
                 </div>
 
                 {error && (
-                    <div className="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-600">
+                    <div className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
                         {error}
                     </div>
                 )}
 
-                <div className="w-full rounded-md bg-[#e9eeea]/50 p-3">
+                <div className="w-full rounded-lg border border-ink/10 bg-page p-3">
                     {isLoading ? (
                         <div className="flex items-center justify-center py-8">
-                            <div className="h-5 w-5 animate-spin rounded-full border-2 border-gray-300 border-t-[#3c4f3d]"></div>
+                            <div className="h-5 w-5 animate-spin rounded-full border-2 border-gray-300 border-t-ink"></div>
                         </div>
                     ) : sequenceData ? (
                         <div className="h-64 overflow-x-auto overflow-y-auto">
@@ -400,7 +400,7 @@ export function GeneSequence({
                             </pre>
                         </div>
                     ) : (
-                        <p className="text-center text-sm text-[#3c4f3d]/60">
+                        <p className="text-center text-sm text-ink/75">
                             {error ? "Error loading sequence" : "No sequence data loaded."}
                         </p>
                     )}
@@ -408,7 +408,7 @@ export function GeneSequence({
 
                 {hoverPosition !== null && mousePosition !== null && (
                     <div
-                        className="pointer-events-none fixed z-50 rounded bg-[#3c4d3d] px-2 py-1 text-xs text-white shadow-md"
+                        className="pointer-events-none fixed z-50 rounded-md bg-ink-strong px-2 py-1 font-mono text-xs text-white tabular-nums shadow-md"
                         style={{
                             top: mousePosition.y - 30,
                             left: mousePosition.x,
@@ -422,19 +422,19 @@ export function GeneSequence({
                 <div className="mt-3 flex items-center gap-4">
                     <div className="flex items-center gap-1">
                         <div className="h-3 w-3 rounded-full bg-red-600"></div>
-                        <span className="text-xs text-[#3c4d3d]/70">A</span>
+                        <span className="font-mono text-xs text-ink/75">A</span>
                     </div>
                     <div className="flex items-center gap-1">
                         <div className="h-3 w-3 rounded-full bg-blue-600"></div>
-                        <span className="text-xs text-[#3c4d3d]/70">T</span>
+                        <span className="font-mono text-xs text-ink/75">T</span>
                     </div>
                     <div className="flex items-center gap-1">
                         <div className="h-3 w-3 rounded-full bg-green-600"></div>
-                        <span className="text-xs text-[#3c4d3d]/70">G</span>
+                        <span className="font-mono text-xs text-ink/75">G</span>
                     </div>
                     <div className="flex items-center gap-1">
                         <div className="h-3 w-3 rounded-full bg-amber-600"></div>
-                        <span className="text-xs text-[#3c4d3d]/70">C</span>
+                        <span className="font-mono text-xs text-ink/75">C</span>
                     </div>
                 </div>
             </CardContent>

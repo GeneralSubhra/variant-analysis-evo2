@@ -24,7 +24,6 @@ evo2_image = (
     )
     .run_commands("pip install flash-attn==2.7.4.post1")
     .pip_install_from_requirements("requirements.txt")
-    .add_local_python_source("cellgemma_inference")
 )
 
 app = modal.App("variant-analysis-evo2",
@@ -32,9 +31,6 @@ app = modal.App("variant-analysis-evo2",
 
 volume = modal.Volume.from_name("hf_cache", 
                                 create_if_missing=True)
-cellgemma_volume = modal.Volume.from_name(
-    "cellgemma_hf_cache", create_if_missing=True
-)
 mount_path = "/root/.cache/huggingface"
 
 
@@ -289,40 +285,13 @@ def analyze_variant(relative_pos_in_window, reference, alternative, window_seq, 
 
 
 
-from pydantic import BaseModel, Field, model_validator
-from typing import Literal
+from pydantic import BaseModel
 
 class VariantRequest(BaseModel):
     variant_position: int
     alternative: str
     genome: str
     chromosome: str
-
-
-class CellGemmaRequest(BaseModel):
-    perturbation_type: Literal["drug", "knockdown"]
-    dataset: str
-    sample_index: int = Field(default=0, ge=0, le=100)
-    baseline_expression: dict[str, float] | None = None
-    target_gene: str | None = None
-    drug_name: str | None = None
-    drug_smiles: str | None = None
-    concentration_um: float | None = Field(default=None, gt=0)
-    max_new_tokens: int = Field(default=2048, ge=32, le=8192)
-
-    @model_validator(mode="after")
-    def validate_perturbation_fields(self):
-        if self.baseline_expression is not None:
-            if len(self.baseline_expression) < 50:
-                raise ValueError("Custom expression profiles must include at least 50 genes")
-            if any(not value >= 0 or value == float("inf") for value in self.baseline_expression.values()):
-                raise ValueError("Expression values must be finite and non-negative")
-        if self.perturbation_type == "drug":
-            if not self.drug_name or not self.drug_smiles or self.concentration_um is None:
-                raise ValueError("Drug name, SMILES, and positive concentration are required")
-        elif not self.target_gene:
-            raise ValueError("A target gene symbol is required for knockdown")
-        return self
 
 @app.cls(gpu="H100", volumes={mount_path: volume}, max_containers=3, retries=2, scaledown_window=120)
 class Evo2Model:
@@ -378,25 +347,6 @@ class Evo2Model:
 
         result["position"] = variant_position
 
-        return result
-
-
-@app.cls(gpu="H100", volumes={mount_path: cellgemma_volume}, max_containers=1, retries=1, startup_timeout=3600, timeout=1200, scaledown_window=120)
-class CellGemmaModel:
-    @modal.enter()
-    def load_cellgemma(self):
-        from cellgemma_inference import CellGemmaEngine
-
-        print("Loading google/cellgemma-e4b and bundled perturbation profiles...")
-        self.engine = CellGemmaEngine()
-        cellgemma_volume.commit()
-        print("CellGemma is ready")
-
-    @modal.fastapi_endpoint(method="POST")
-    def analyze_perturbation(self, request: CellGemmaRequest):
-        payload = request.model_dump(exclude_none=True)
-        result = self.engine.predict(payload)
-        cellgemma_volume.commit()
         return result
 
 
