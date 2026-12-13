@@ -111,7 +111,7 @@ In this run the first Ensembl VEP request failed and the agent retried it, so th
 - 🧩 **3D protein structure**: AlphaFold model coloured by confidence (pLDDT) with the variant residue highlighted
 - 📊 **AlphaMissense**: predicted pathogenicity of the amino-acid change
 - 🔎 **Gene and chromosome exploration**: gene search, chromosome browsing, reference sequence viewer
-- 🌍 **Reference genome support**: assemblies from the UCSC Genome Browser API
+- 🌍 **Reference genome support**: hg38 and hg19, with sequence from the UCSC Genome Browser API
 - ⚡ **Serverless GPU inference**: Evo2 runs on an NVIDIA H100 through Modal
 - 🔍 **Traceable output**: the full tool trace is returned with every report
 
@@ -181,7 +181,7 @@ These values were returned by the live services at the time of writing and can c
 
 ## Getting Started
 
-You need three things running: the Evo2 endpoint on Modal, the agent service, and the frontend.
+The app has three parts: the Evo2 endpoint on Modal, the agent service, and the frontend.
 
 ### Clone
 
@@ -189,6 +189,21 @@ You need three things running: the Evo2 endpoint on Modal, the agent service, an
 git clone https://github.com/GeneralSubhra/variant-analysis-evo2
 cd variant-analysis-evo2
 ```
+
+### Quick start with Docker
+
+To try the agent without a GPU you need only Docker and a Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey).
+
+```bash
+cp backend/.env.example backend/.env      # set GOOGLE_API_KEY
+# Windows: copy backend\.env.example backend\.env
+
+docker compose --env-file backend/.env up --build
+```
+
+Open http://localhost:3000. This starts the agent service and the frontend. With `EVO2_ENDPOINT` left empty, the agent still gathers the ClinVar, Ensembl VEP, AlphaFold and AlphaMissense evidence and reports the Evo2 step as unavailable. To add Evo2 scoring, deploy it with step 1 below, put the URL in `backend/.env` as `EVO2_ENDPOINT`, and run the same command again.
+
+The remaining steps set up each part by hand.
 
 ### 1. Evo2 backend (Modal)
 
@@ -283,6 +298,8 @@ backend/
     server.py             FastAPI app exposing POST /investigate
   requirements-agent.txt  Dependencies for the agent service
   test_variant_agent.py   Tool and endpoint tests
+  benchmark.py            Evo2 benchmark: build a ClinVar manifest, score it, report metrics
+  benchmarks/             Frozen manifests, scores and reports
 frontend/
   src/app/page.tsx        Home screen: gene search and chromosome browsing
   src/components/         Gene viewer, variant analysis, investigator panel, 3D structure viewer
@@ -290,6 +307,9 @@ frontend/
 docs/
   demo.gif, demo.mp4      Demo recording
   screenshots/            Images used in this README
+  social-preview.png      Image for link previews (upload in the repository settings)
+docker-compose.yml        Runs the agent service and the frontend together
+CONTRIBUTING.md           How to run, test and contribute
 ```
 
 ## Limitations
@@ -317,11 +337,49 @@ A reproducible evaluation should:
 
 Suggested experiment artifacts include a versioned dataset manifest, fixed split definitions, model configuration, machine-readable metrics, and a short report describing limitations. Do not tune on the final held-out test set.
 
+### Benchmark suite
+
+`backend/benchmark.py` runs Evo2 against ClinVar germline classifications in three steps:
+
+```bash
+cd backend
+python benchmark.py build     # freeze a labelled manifest from ClinVar (already committed; no GPU)
+python benchmark.py run       # score it with the deployed Evo2 endpoint (GPU cost, resumable)
+python benchmark.py report    # write metrics.json and report.md
+```
+
+- **Dataset.** `benchmarks/clinvar_snv_v1.csv` holds 300 single-nucleotide variants on hg38: 25 pathogenic or likely pathogenic and 25 benign or likely benign for each of BRCA1, BRCA2, TP53, CFTR, MLH1 and PTEN. Only records with a review status of two stars or more are used. `clinvar_snv_v1.meta.json` records the access date, sampling seed, label definitions and the file's sha256; `report` refuses to run if the manifest no longer matches it.
+- **Scoring.** `run` reads `EVO2_ENDPOINT` (from the environment or `backend/.env`), checks each returned reference base against the manifest, and appends to `clinvar_snv_v1.scores.jsonl`, so an interrupted run continues where it stopped. Use `--limit 5` for a trial run.
+- **Metrics.** AUROC and AUPRC with bootstrap 95% confidence intervals, plus accuracy, precision, recall, specificity and F1 at the deployed threshold. Results are split into BRCA1 (where the threshold was fitted) against held-out genes, by gene and by molecular consequence. The report also shows how often calls are right at each displayed confidence level, per-variant latency, and the most confident errors.
+
+Build a different set with `--name`, `--genes`, `--per-class` and `--seed`. Baseline model comparisons are not included yet.
+
+### Result: `clinvar_snv_v1`
+
+![Evo2 AUROC per gene against ClinVar labels, with 95% bootstrap intervals](backend/benchmarks/clinvar_snv_v1.auroc.svg)
+
+Run on 2026-12-13 with `evo2_7b` and an 8,192 bp window. Evo2 was not trained on these labels, and the only thing this repo fitted (the pathogenic/benign threshold) was fitted on BRCA1, so the other five genes are held out.
+
+| Set | Variants | AUROC (95% CI) | AUPRC | Accuracy at the deployed threshold |
+|---|---:|---:|---:|---:|
+| Five held-out genes (BRCA2, TP53, CFTR, MLH1, PTEN) | 250 | 0.981 (0.963 to 0.995) | 0.981 | 0.96 |
+| BRCA1, where the threshold was fitted | 50 | 0.954 (0.896 to 0.997) | 0.948 | 0.90 |
+| Held-out genes, missense variants only | 56 | 0.841 (0.604 to 1.000) | 0.963 | 0.95 |
+
+How to read it:
+
+- **The headline number is helped by the mix of variant types.** 91 of the 150 pathogenic variants are nonsense or splice-site changes, and 131 of the 150 benign ones are synonymous or intronic. Telling those apart is the easy part of the task.
+- **The missense row is the harder test, and it is not settled.** It has 48 pathogenic but only 8 benign variants, so the interval runs from 0.60 to 1.00. A larger missense-only set is the next benchmark to build.
+- **The samples are small.** Each gene has 50 variants, so per-gene intervals are wide.
+- **Latency.** Median 2.2 s per variant on a warm H100 (24 s for the first call after a cold start); the 300 variants took about 12 minutes.
+
+The full breakdown by gene and consequence, the confidence check and the most confident errors are in [`backend/benchmarks/clinvar_snv_v1.report.md`](backend/benchmarks/clinvar_snv_v1.report.md). The scores are committed, so `python benchmark.py report` reproduces every number without a GPU. A PNG of the chart is at [`docs/benchmark-auroc.png`](docs/benchmark-auroc.png).
+
 **No clinical performance claims are made by this repository.** Any future results should be independently validated before consideration for clinical use.
 
 ## Roadmap
 
-- [ ] Add reproducible benchmark suite
+- [x] Add reproducible benchmark suite
 - [ ] Add baseline model comparisons
 - [ ] Add automated evaluation pipeline
 - [ ] Add latency / cost benchmarks
@@ -330,9 +388,9 @@ Suggested experiment artifacts include a versioned dataset manifest, fixed split
 
 ## Contributing
 
-Issues and pull requests are welcome. The [roadmap](#roadmap) lists the work that would help most. For a bug report, include the variant (chromosome, position, alternative base, genome build) and the agent's tool trace if you have it.
+Issues and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to run the project, what to check before a pull request and what to include in a bug report. The [roadmap](#roadmap) lists the work that would help most.
 
-If GenomixAI is useful to you, a ⭐ on the repository helps other people find it.
+If GenomixAI is useful to you, a ⭐ on the repository helps other people find it. To cite it, use the "Cite this repository" button on GitHub, which reads [CITATION.cff](CITATION.cff).
 
 ## References
 

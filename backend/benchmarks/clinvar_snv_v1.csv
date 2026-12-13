@@ -1,0 +1,301 @@
+clinvar_id,gene,chromosome,position,reference,alternative,label,classification,review_status,consequence
+55609,BRCA1,chr17,43045759,C,T,1,Pathogenic,reviewed by expert panel,nonsense
+37658,BRCA1,chr17,43049181,C,T,1,Pathogenic,reviewed by expert panel,nonsense
+55537,BRCA1,chr17,43049197,A,C,1,Pathogenic,"criteria provided, multiple submitters, no conflicts",intron variant
+182097,BRCA1,chr17,43051091,G,A,0,Likely benign,reviewed by expert panel,synonymous variant
+266544,BRCA1,chr17,43051094,A,T,1,Pathogenic,reviewed by expert panel,nonsense
+867938,BRCA1,chr17,43051131,G,A,0,Likely benign,"criteria provided, multiple submitters, no conflicts",intron variant
+37648,BRCA1,chr17,43057122,A,G,1,Pathogenic,reviewed by expert panel,missense variant
+125791,BRCA1,chr17,43063362,A,G,1,Likely pathogenic,"criteria provided, multiple submitters, no conflicts",missense variant
+55377,BRCA1,chr17,43063952,C,T,1,Pathogenic/Likely pathogenic,"criteria provided, multiple submitters, no conflicts",splice acceptor variant
+37621,BRCA1,chr17,43067691,A,G,0,Benign,reviewed by expert panel,missense variant
+55344,BRCA1,chr17,43070922,A,C,1,Pathogenic,reviewed by expert panel,intron variant
+865732,BRCA1,chr17,43070952,C,A,0,Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+209367,BRCA1,chr17,43073762,A,T,0,Benign,reviewed by expert panel,intron variant
+266478,BRCA1,chr17,43074503,G,T,1,Pathogenic,reviewed by expert panel,nonsense
+55213,BRCA1,chr17,43074522,C,T,1,Pathogenic,"criteria provided, multiple submitters, no conflicts",splice acceptor variant
+209380,BRCA1,chr17,43076025,G,A,0,Benign,reviewed by expert panel,intron variant
+55173,BRCA1,chr17,43082422,G,A,1,Pathogenic,reviewed by expert panel,nonsense
+17676,BRCA1,chr17,43082434,G,C,0,Benign,reviewed by expert panel,missense variant
+125703,BRCA1,chr17,43082453,A,G,0,Benign,reviewed by expert panel,synonymous variant
+531295,BRCA1,chr17,43091492,T,A,1,Pathogenic,"criteria provided, multiple submitters, no conflicts",nonsense
+254447,BRCA1,chr17,43091621,C,A,1,Pathogenic,reviewed by expert panel,intron variant
+37554,BRCA1,chr17,43091663,T,A,1,Pathogenic,reviewed by expert panel,nonsense
+1105024,BRCA1,chr17,43091715,G,A,0,Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+184630,BRCA1,chr17,43091843,A,G,0,Likely benign,reviewed by expert panel,intron variant
+245968,BRCA1,chr17,43091856,G,T,1,Pathogenic,reviewed by expert panel,nonsense
+17671,BRCA1,chr17,43091924,G,A,1,Pathogenic,reviewed by expert panel,nonsense
+37522,BRCA1,chr17,43092204,T,G,0,Benign,reviewed by expert panel,intron variant
+794485,BRCA1,chr17,43092594,A,G,0,Likely benign,"criteria provided, multiple submitters, no conflicts",intron variant
+1797469,BRCA1,chr17,43092629,G,C,0,Likely benign,"criteria provided, multiple submitters, no conflicts",intron variant
+2774850,BRCA1,chr17,43092630,A,C,0,Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+37478,BRCA1,chr17,43092896,C,A,1,Pathogenic,reviewed by expert panel,nonsense
+54567,BRCA1,chr17,43093103,T,A,0,Benign,reviewed by expert panel,missense variant
+185582,BRCA1,chr17,43093236,C,T,0,Likely benign,reviewed by expert panel,synonymous variant
+54352,BRCA1,chr17,43093738,A,C,1,Pathogenic,reviewed by expert panel,nonsense
+54303,BRCA1,chr17,43093931,G,A,1,Pathogenic,reviewed by expert panel,nonsense
+96896,BRCA1,chr17,43094317,G,C,1,Pathogenic,reviewed by expert panel,nonsense
+1619219,BRCA1,chr17,43094424,A,G,0,Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+848630,BRCA1,chr17,43094462,T,A,1,Pathogenic,"criteria provided, multiple submitters, no conflicts",nonsense
+482887,BRCA1,chr17,43094769,A,G,0,Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+575899,BRCA1,chr17,43099802,G,A,1,Pathogenic,"criteria provided, multiple submitters, no conflicts",nonsense
+1740400,BRCA1,chr17,43104121,C,G,1,Likely pathogenic,"criteria provided, multiple submitters, no conflicts",splice donor variant
+739945,BRCA1,chr17,43104878,T,G,0,Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+382526,BRCA1,chr17,43106443,C,T,0,Likely benign,"criteria provided, multiple submitters, no conflicts",intron variant
+37421,BRCA1,chr17,43106514,G,A,0,Benign,reviewed by expert panel,missense variant
+427311,BRCA1,chr17,43106527,G,A,0,Likely benign,reviewed by expert panel,5 prime UTR variant
+209495,BRCA1,chr17,43107299,G,A,0,Benign,reviewed by expert panel,intron variant
+37707,BRCA1,chr17,43115775,C,A,1,Pathogenic,reviewed by expert panel,nonsense
+632617,BRCA1,chr17,43115790,A,G,0,Benign/Likely benign,"criteria provided, multiple submitters, no conflicts",intron variant
+264841,BRCA1,chr17,43116287,T,G,0,Benign,reviewed by expert panel,intron variant
+54745,BRCA1,chr17,43124095,A,G,1,Pathogenic,"criteria provided, multiple submitters, no conflicts",missense variant
+1067980,BRCA2,chr13,32316421,G,C,1,Pathogenic/Likely pathogenic,"criteria provided, multiple submitters, no conflicts",splice acceptor variant
+427238,BRCA2,chr13,32319302,T,G,1,Pathogenic,reviewed by expert panel,nonsense
+750813,BRCA2,chr13,32319336,C,T,0,Likely benign,"criteria provided, multiple submitters, no conflicts",intron variant
+209620,BRCA2,chr13,32319686,A,G,0,Benign,reviewed by expert panel,intron variant
+38035,BRCA2,chr13,32326613,G,C,1,Pathogenic/Likely pathogenic,"criteria provided, multiple submitters, no conflicts",missense variant
+215610,BRCA2,chr13,32326631,G,A,0,Benign/Likely benign,"criteria provided, multiple submitters, no conflicts",intron variant
+52063,BRCA2,chr13,32329441,A,G,1,Pathogenic,reviewed by expert panel,splice acceptor variant
+267659,BRCA2,chr13,32330917,A,C,1,Pathogenic/Likely pathogenic,"criteria provided, multiple submitters, no conflicts",splice acceptor variant
+1986207,BRCA2,chr13,32330984,T,C,0,Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+51045,BRCA2,chr13,32332489,C,T,0,Likely benign,reviewed by expert panel,synonymous variant
+51089,BRCA2,chr13,32332719,T,A,1,Pathogenic,reviewed by expert panel,nonsense
+231942,BRCA2,chr13,32333329,A,G,0,Likely benign,reviewed by expert panel,synonymous variant
+3650235,BRCA2,chr13,32336362,A,G,0,Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+266675,BRCA2,chr13,32336441,G,T,1,Pathogenic,reviewed by expert panel,nonsense
+481523,BRCA2,chr13,32336447,C,T,0,Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+1787087,BRCA2,chr13,32336525,A,T,1,Pathogenic,"criteria provided, multiple submitters, no conflicts",nonsense
+483024,BRCA2,chr13,32336599,C,G,1,Pathogenic,"criteria provided, multiple submitters, no conflicts",nonsense
+51274,BRCA2,chr13,32336731,C,A,1,Pathogenic,reviewed by expert panel,nonsense
+96782,BRCA2,chr13,32337110,G,A,0,Benign,reviewed by expert panel,missense variant
+427526,BRCA2,chr13,32337175,A,G,0,Likely benign,reviewed by expert panel,synonymous variant
+51376,BRCA2,chr13,32337305,G,T,1,Pathogenic,reviewed by expert panel,nonsense
+236864,BRCA2,chr13,32338561,T,C,0,Likely benign,reviewed by expert panel,synonymous variant
+37890,BRCA2,chr13,32338598,G,T,1,Pathogenic,reviewed by expert panel,nonsense
+427540,BRCA2,chr13,32338826,C,T,0,Likely benign,reviewed by expert panel,synonymous variant
+824931,BRCA2,chr13,32338843,A,C,0,Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+185126,BRCA2,chr13,32339054,C,T,0,Likely benign,reviewed by expert panel,synonymous variant
+377582,BRCA2,chr13,32339809,A,G,0,Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+1161282,BRCA2,chr13,32339908,C,A,0,Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+182289,BRCA2,chr13,32340055,A,G,0,Likely benign,reviewed by expert panel,synonymous variant
+52089,BRCA2,chr13,32340775,T,G,0,Likely benign,reviewed by expert panel,synonymous variant
+91451,BRCA2,chr13,32340842,C,T,1,Pathogenic,reviewed by expert panel,nonsense
+266956,BRCA2,chr13,32340870,C,A,1,Pathogenic,reviewed by expert panel,nonsense
+827162,BRCA2,chr13,32357756,C,G,0,Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+52462,BRCA2,chr13,32363190,A,T,1,Pathogenic,reviewed by expert panel,missense variant
+182273,BRCA2,chr13,32363376,G,A,1,Pathogenic,reviewed by expert panel,nonsense
+186632,BRCA2,chr13,32370422,G,A,0,Likely benign,reviewed by expert panel,synonymous variant
+481525,BRCA2,chr13,32370445,T,G,1,Likely pathogenic,reviewed by expert panel,missense variant
+216033,BRCA2,chr13,32370490,C,A,1,Pathogenic,reviewed by expert panel,nonsense
+52591,BRCA2,chr13,32370521,T,A,1,Pathogenic,reviewed by expert panel,nonsense
+38184,BRCA2,chr13,32379308,T,A,1,Likely pathogenic,reviewed by expert panel,intron variant
+267114,BRCA2,chr13,32379472,G,A,1,Pathogenic,reviewed by expert panel,nonsense
+531281,BRCA2,chr13,32379749,G,A,1,Pathogenic/Likely pathogenic,"criteria provided, multiple submitters, no conflicts",splice acceptor variant
+3638333,BRCA2,chr13,32380102,G,A,0,Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+52783,BRCA2,chr13,32380136,A,T,1,Pathogenic,reviewed by expert panel,nonsense
+209956,BRCA2,chr13,32387951,C,T,0,Benign,reviewed by expert panel,intron variant
+38230,BRCA2,chr13,32394734,T,G,1,Pathogenic/Likely pathogenic,"criteria provided, multiple submitters, no conflicts",missense variant
+234828,BRCA2,chr13,32394813,G,A,1,Pathogenic,reviewed by expert panel,nonsense
+415689,BRCA2,chr13,32394825,C,T,0,Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+918245,BRCA2,chr13,32398317,A,G,0,Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+1123998,BRCA2,chr13,32398446,C,T,0,Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+1648473,CFTR,chr7,117480106,G,T,0,Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+1106916,CFTR,chr7,117504259,C,A,0,Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+54059,CFTR,chr7,117504278,G,A,1,Pathogenic,reviewed by expert panel,missense variant
+3016986,CFTR,chr7,117504334,T,A,0,Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+53305,CFTR,chr7,117504364,G,T,1,Pathogenic,reviewed by expert panel,splice donor variant
+53314,CFTR,chr7,117509033,G,A,1,Pathogenic,reviewed by expert panel,splice acceptor variant
+53695,CFTR,chr7,117530950,T,A,1,Likely pathogenic,"criteria provided, multiple submitters, no conflicts",missense variant
+553436,CFTR,chr7,117530953,G,A,1,Likely pathogenic,"criteria provided, multiple submitters, no conflicts",missense variant
+3019253,CFTR,chr7,117530955,C,G,1,Pathogenic,"criteria provided, multiple submitters, no conflicts",missense variant
+53765,CFTR,chr7,117530975,G,T,1,Pathogenic/Likely pathogenic,"criteria provided, multiple submitters, no conflicts",missense variant
+53951,CFTR,chr7,117531070,G,A,1,Pathogenic,"criteria provided, multiple submitters, no conflicts",missense variant
+53976,CFTR,chr7,117534280,T,C,1,Pathogenic,reviewed by expert panel,missense variant
+495953,CFTR,chr7,117534357,T,G,1,Pathogenic,reviewed by expert panel,missense variant
+826316,CFTR,chr7,117535298,C,T,0,Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+3594271,CFTR,chr7,117535316,G,A,1,Likely pathogenic,"criteria provided, multiple submitters, no conflicts",nonsense
+54052,CFTR,chr7,117535412,G,C,1,Pathogenic/Likely pathogenic,"criteria provided, multiple submitters, no conflicts",splice donor variant
+35890,CFTR,chr7,117536629,C,G,1,Pathogenic,reviewed by expert panel,nonsense
+812078,CFTR,chr7,117540316,T,C,0,Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+1729957,CFTR,chr7,117542036,A,G,0,Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+2735079,CFTR,chr7,117542109,G,C,1,Pathogenic,"criteria provided, multiple submitters, no conflicts",splice donor variant
+53222,CFTR,chr7,117548671,C,T,1,Pathogenic,reviewed by expert panel,nonsense
+2974623,CFTR,chr7,117548793,G,A,0,Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+495896,CFTR,chr7,117559465,C,A,1,Pathogenic/Likely pathogenic,"criteria provided, multiple submitters, no conflicts",missense variant
+993922,CFTR,chr7,117559538,A,G,0,Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+53290,CFTR,chr7,117587737,A,G,1,Pathogenic/Likely pathogenic,"criteria provided, multiple submitters, no conflicts",splice acceptor variant
+1616742,CFTR,chr7,117591937,T,C,0,Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+1158219,CFTR,chr7,117592012,A,G,0,Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+1140765,CFTR,chr7,117592189,T,C,0,Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+818146,CFTR,chr7,117592232,C,T,1,Pathogenic/Likely pathogenic,"criteria provided, multiple submitters, no conflicts",nonsense
+53440,CFTR,chr7,117592292,C,T,1,Pathogenic,reviewed by expert panel,nonsense
+2132825,CFTR,chr7,117592651,C,T,0,Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+2069429,CFTR,chr7,117594932,G,A,0,Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+1117728,CFTR,chr7,117594935,C,T,0,Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+697056,CFTR,chr7,117594944,T,C,0,Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+1596495,CFTR,chr7,117603691,T,C,0,Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+2730409,CFTR,chr7,117603706,G,T,0,Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+1219821,CFTR,chr7,117603920,C,T,0,Likely benign,"criteria provided, multiple submitters, no conflicts",intron variant
+2202637,CFTR,chr7,117611616,T,C,0,Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+53676,CFTR,chr7,117611635,T,G,1,Pathogenic/Likely pathogenic,"criteria provided, multiple submitters, no conflicts",missense variant
+7194,CFTR,chr7,117611707,G,A,1,Pathogenic,reviewed by expert panel,nonsense
+53740,CFTR,chr7,117614675,C,T,1,Pathogenic,"criteria provided, multiple submitters, no conflicts",nonsense
+928508,CFTR,chr7,117627533,G,A,0,Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+1732954,CFTR,chr7,117627641,A,G,0,Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+53779,CFTR,chr7,117627665,G,A,1,Pathogenic,reviewed by expert panel,nonsense
+237856,CFTR,chr7,117639908,A,G,0,Benign/Likely benign,"criteria provided, multiple submitters, no conflicts",intron variant
+7136,CFTR,chr7,117652877,C,G,1,Pathogenic,practice guideline,missense variant
+2032352,CFTR,chr7,117664792,G,A,0,Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+928748,CFTR,chr7,117664840,C,T,0,Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+53919,CFTR,chr7,117665523,G,T,1,Pathogenic/Likely pathogenic,"criteria provided, multiple submitters, no conflicts",nonsense
+1539686,CFTR,chr7,117666928,G,A,0,Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+220936,MLH1,chr3,36993559,G,A,0,Benign/Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+185608,MLH1,chr3,36993565,G,A,0,Benign/Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+1759729,MLH1,chr3,36993622,C,T,0,Benign/Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+955911,MLH1,chr3,36993659,A,T,1,Pathogenic/Likely pathogenic,"criteria provided, multiple submitters, no conflicts",missense variant
+127610,MLH1,chr3,36996618,G,A,1,Pathogenic/Likely pathogenic,"criteria provided, multiple submitters, no conflicts",splice acceptor variant
+619504,MLH1,chr3,36996633,C,A,1,Pathogenic/Likely pathogenic,"criteria provided, multiple submitters, no conflicts",missense variant
+1365656,MLH1,chr3,37000965,T,C,1,Likely pathogenic,"criteria provided, multiple submitters, no conflicts",missense variant
+219994,MLH1,chr3,37001008,C,T,0,Benign/Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+234719,MLH1,chr3,37004399,A,G,1,Pathogenic/Likely pathogenic,"criteria provided, multiple submitters, no conflicts",splice acceptor variant
+1727595,MLH1,chr3,37004403,T,G,0,Benign/Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+1094212,MLH1,chr3,37004457,T,C,0,Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+90192,MLH1,chr3,37004476,T,A,1,Pathogenic,reviewed by expert panel,splice donor variant
+90195,MLH1,chr3,37006989,A,G,1,Likely pathogenic,reviewed by expert panel,splice acceptor variant
+1268633,MLH1,chr3,37007607,T,C,0,Benign,"criteria provided, multiple submitters, no conflicts",intron variant
+922190,MLH1,chr3,37008803,C,T,0,Likely benign,"criteria provided, multiple submitters, no conflicts",intron variant
+483551,MLH1,chr3,37011835,T,C,0,Benign/Likely benign,"criteria provided, multiple submitters, no conflicts",5 prime UTR variant
+90278,MLH1,chr3,37011852,C,G,1,Pathogenic,reviewed by expert panel,nonsense
+491726,MLH1,chr3,37014427,A,G,0,Likely benign,"criteria provided, multiple submitters, no conflicts",intron variant
+569820,MLH1,chr3,37017530,T,A,1,Pathogenic,"criteria provided, multiple submitters, no conflicts",nonsense
+90391,MLH1,chr3,37017560,C,G,0,Likely benign,reviewed by expert panel,missense variant
+90415,MLH1,chr3,37017599,G,A,1,Pathogenic,reviewed by expert panel,intron variant
+382573,MLH1,chr3,37017611,C,T,0,Likely benign,"criteria provided, multiple submitters, no conflicts",intron variant
+413376,MLH1,chr3,37020331,T,C,0,Benign/Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+89616,MLH1,chr3,37020463,G,A,1,Pathogenic,reviewed by expert panel,synonymous variant
+629888,MLH1,chr3,37025606,A,T,0,Benign/Likely benign,"criteria provided, multiple submitters, no conflicts",intron variant
+2475744,MLH1,chr3,37025699,C,G,0,Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+1794070,MLH1,chr3,37025705,T,C,0,Benign/Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+1454757,MLH1,chr3,37025727,A,T,1,Pathogenic,"criteria provided, multiple submitters, no conflicts",nonsense
+486846,MLH1,chr3,37025913,G,T,1,Pathogenic,"criteria provided, multiple submitters, no conflicts",nonsense
+420226,MLH1,chr3,37026008,G,T,1,Pathogenic/Likely pathogenic,"criteria provided, multiple submitters, no conflicts",splice donor variant
+1144702,MLH1,chr3,37028892,T,G,0,Benign/Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+89761,MLH1,chr3,37028902,C,T,1,Pathogenic,reviewed by expert panel,nonsense
+89765,MLH1,chr3,37028923,G,T,1,Pathogenic,reviewed by expert panel,nonsense
+89822,MLH1,chr3,37040291,T,C,1,Likely pathogenic,reviewed by expert panel,missense variant
+89825,MLH1,chr3,37040294,G,T,1,Pathogenic,reviewed by expert panel,missense variant
+491685,MLH1,chr3,37040302,A,G,0,Likely benign,"criteria provided, multiple submitters, no conflicts",intron variant
+1129910,MLH1,chr3,37042325,G,A,0,Benign/Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+1412554,MLH1,chr3,37042330,C,A,1,Pathogenic,"criteria provided, multiple submitters, no conflicts",nonsense
+89852,MLH1,chr3,37042333,T,G,1,Likely pathogenic,reviewed by expert panel,splice donor variant
+1779739,MLH1,chr3,37047556,T,A,1,Pathogenic,"criteria provided, multiple submitters, no conflicts",intron variant
+89893,MLH1,chr3,37047597,A,T,1,Pathogenic,reviewed by expert panel,nonsense
+1565771,MLH1,chr3,37047669,T,C,0,Benign/Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+184115,MLH1,chr3,37047680,T,C,0,Benign/Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+89930,MLH1,chr3,37047683,G,A,1,Pathogenic,reviewed by expert panel,synonymous variant
+918912,MLH1,chr3,37047702,T,C,0,Likely benign,"criteria provided, multiple submitters, no conflicts",intron variant
+89975,MLH1,chr3,37048610,G,T,1,Pathogenic,reviewed by expert panel,splice donor variant
+455412,MLH1,chr3,37048927,A,G,0,Benign/Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+182529,MLH1,chr3,37048979,C,T,1,Pathogenic,"criteria provided, multiple submitters, no conflicts",nonsense
+1108714,MLH1,chr3,37050530,G,A,0,Benign/Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+1115769,MLH1,chr3,37050603,C,T,0,Benign/Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+1337856,PTEN,chr10,87862096,T,C,0,Benign/Likely benign,"criteria provided, multiple submitters, no conflicts",missense variant
+127661,PTEN,chr10,87863327,C,T,0,Likely benign,reviewed by expert panel,5 prime UTR variant
+628046,PTEN,chr10,87864460,G,A,0,Likely benign,"criteria provided, multiple submitters, no conflicts",5 prime UTR variant
+4530405,PTEN,chr10,87864513,G,T,1,Likely pathogenic,"criteria provided, multiple submitters, no conflicts",missense variant
+468697,PTEN,chr10,87864523,G,A,0,Benign/Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+826697,PTEN,chr10,87864537,T,G,1,Pathogenic/Likely pathogenic,"criteria provided, multiple submitters, no conflicts",nonsense
+1334551,PTEN,chr10,87894051,G,A,1,Likely pathogenic,reviewed by expert panel,missense variant
+486972,PTEN,chr10,87894052,G,A,1,Pathogenic,reviewed by expert panel,missense variant
+2607952,PTEN,chr10,87894065,A,G,0,Benign/Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+486228,PTEN,chr10,87894072,G,T,1,Pathogenic,"criteria provided, multiple submitters, no conflicts",nonsense
+481024,PTEN,chr10,87894089,C,T,0,Benign/Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+1195871,PTEN,chr10,87925552,C,A,1,Pathogenic,"criteria provided, multiple submitters, no conflicts",nonsense
+379201,PTEN,chr10,87925574,A,G,0,Likely benign,"criteria provided, multiple submitters, no conflicts",intron variant
+548913,PTEN,chr10,87931034,C,T,0,Likely benign,"criteria provided, multiple submitters, no conflicts",intron variant
+428260,PTEN,chr10,87931045,G,C,1,Pathogenic/Likely pathogenic,"criteria provided, multiple submitters, no conflicts",splice acceptor variant
+189475,PTEN,chr10,87931090,G,T,1,Pathogenic,"criteria provided, multiple submitters, no conflicts",splice donor variant
+377376,PTEN,chr10,87933012,G,A,1,Pathogenic/Likely pathogenic,"criteria provided, multiple submitters, no conflicts",splice acceptor variant
+3231150,PTEN,chr10,87933071,T,C,0,Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+142261,PTEN,chr10,87933073,G,A,1,Pathogenic,reviewed by expert panel,missense variant
+418436,PTEN,chr10,87933082,T,C,1,Pathogenic/Likely pathogenic,"criteria provided, multiple submitters, no conflicts",missense variant
+92820,PTEN,chr10,87933090,T,C,1,Pathogenic,reviewed by expert panel,missense variant
+189486,PTEN,chr10,87933126,C,T,1,Pathogenic/Likely pathogenic,"criteria provided, multiple submitters, no conflicts",missense variant
+7829,PTEN,chr10,87933148,G,A,1,Pathogenic,reviewed by expert panel,missense variant
+216422,PTEN,chr10,87933181,A,C,1,Likely pathogenic,reviewed by expert panel,missense variant
+1530344,PTEN,chr10,87933185,G,A,0,Benign/Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+824766,PTEN,chr10,87933188,C,T,0,Benign/Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+189489,PTEN,chr10,87933207,G,T,1,Pathogenic,"criteria provided, multiple submitters, no conflicts",nonsense
+1078708,PTEN,chr10,87933212,C,T,0,Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+547759,PTEN,chr10,87933223,A,C,1,Pathogenic/Likely pathogenic,"criteria provided, multiple submitters, no conflicts",missense variant
+3427438,PTEN,chr10,87933248,A,G,0,Benign/Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+921211,PTEN,chr10,87933266,G,T,0,Likely benign,"criteria provided, multiple submitters, no conflicts",intron variant
+468692,PTEN,chr10,87952116,A,C,1,Pathogenic,"criteria provided, multiple submitters, no conflicts",splice acceptor variant
+506559,PTEN,chr10,87952138,G,A,0,Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+427621,PTEN,chr10,87952261,T,C,1,Pathogenic,reviewed by expert panel,splice donor variant
+1999120,PTEN,chr10,87957849,G,A,0,Likely benign,"criteria provided, multiple submitters, no conflicts",intron variant
+468707,PTEN,chr10,87957878,A,C,0,Benign/Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+440220,PTEN,chr10,87957939,T,C,1,Likely pathogenic,"criteria provided, multiple submitters, no conflicts",missense variant
+215733,PTEN,chr10,87957941,T,C,0,Benign/Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+215734,PTEN,chr10,87957956,G,A,0,Benign/Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+428210,PTEN,chr10,87957958,T,G,1,Pathogenic,"criteria provided, multiple submitters, no conflicts",nonsense
+184913,PTEN,chr10,87957968,T,C,0,Benign/Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+183073,PTEN,chr10,87957999,C,T,1,Pathogenic/Likely pathogenic,"criteria provided, multiple submitters, no conflicts",nonsense
+428250,PTEN,chr10,87958021,T,A,1,Pathogenic/Likely pathogenic,"criteria provided, multiple submitters, no conflicts",splice donor variant
+3616113,PTEN,chr10,87960889,T,C,0,Likely benign,"criteria provided, multiple submitters, no conflicts",intron variant
+689447,PTEN,chr10,87960893,G,A,1,Pathogenic/Likely pathogenic,"criteria provided, multiple submitters, no conflicts",splice acceptor variant
+428198,PTEN,chr10,87960957,A,T,1,Pathogenic,"criteria provided, multiple submitters, no conflicts",nonsense
+412803,PTEN,chr10,87960971,A,C,0,Benign/Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+492311,PTEN,chr10,87961138,T,G,0,Benign/Likely benign,"criteria provided, multiple submitters, no conflicts",intron variant
+301463,PTEN,chr10,87966988,T,C,0,Benign,"criteria provided, multiple submitters, no conflicts",3 prime UTR variant
+301482,PTEN,chr10,87967645,C,T,0,Benign/Likely benign,"criteria provided, multiple submitters, no conflicts",3 prime UTR variant
+182939,TP53,chr17,7669641,T,C,0,Likely benign,reviewed by expert panel,missense variant
+438708,TP53,chr17,7670694,C,A,1,Pathogenic,"criteria provided, multiple submitters, no conflicts",nonsense
+177879,TP53,chr17,7670699,C,G,1,Likely pathogenic,reviewed by expert panel,missense variant
+482236,TP53,chr17,7670701,C,T,0,Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+141159,TP53,chr17,7670706,G,A,0,Likely benign,reviewed by expert panel,missense variant
+487000,TP53,chr17,7670717,T,C,1,Pathogenic/Likely pathogenic,"criteria provided, multiple submitters, no conflicts",splice acceptor variant
+492650,TP53,chr17,7673223,G,A,0,Likely benign,"criteria provided, multiple submitters, no conflicts",missense variant
+492645,TP53,chr17,7673248,A,G,0,Likely benign,"criteria provided, multiple submitters, no conflicts",missense variant
+492634,TP53,chr17,7673337,G,A,0,Likely benign,"criteria provided, multiple submitters, no conflicts",intron variant
+450344,TP53,chr17,7673579,G,A,1,Pathogenic/Likely pathogenic,"criteria provided, multiple submitters, no conflicts",nonsense
+387119,TP53,chr17,7673595,G,A,0,Benign/Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+823092,TP53,chr17,7673612,G,A,0,Likely benign,"criteria provided, multiple submitters, no conflicts",intron variant
+2771285,TP53,chr17,7673620,G,A,0,Likely benign,"criteria provided, multiple submitters, no conflicts",intron variant
+428905,TP53,chr17,7673700,C,G,1,Likely pathogenic,"criteria provided, multiple submitters, no conflicts",splice donor variant
+12368,TP53,chr17,7673781,C,G,1,Pathogenic/Likely pathogenic,"criteria provided, multiple submitters, no conflicts",missense variant
+232497,TP53,chr17,7673787,G,A,1,Pathogenic,"criteria provided, multiple submitters, no conflicts",missense variant
+458566,TP53,chr17,7673824,C,T,1,Pathogenic,"criteria provided, multiple submitters, no conflicts",missense variant
+496048,TP53,chr17,7674180,C,A,1,Pathogenic/Likely pathogenic,"criteria provided, multiple submitters, no conflicts",splice donor variant
+12352,TP53,chr17,7674216,C,A,1,Pathogenic/Likely pathogenic,"criteria provided, multiple submitters, no conflicts",missense variant
+376603,TP53,chr17,7674229,C,A,1,Pathogenic,"criteria provided, multiple submitters, no conflicts",missense variant
+2633380,TP53,chr17,7674261,G,T,1,Pathogenic,"criteria provided, multiple submitters, no conflicts",nonsense
+376692,TP53,chr17,7674263,A,T,1,Pathogenic/Likely pathogenic,"criteria provided, multiple submitters, no conflicts",missense variant
+376687,TP53,chr17,7674873,A,G,1,Pathogenic/Likely pathogenic,"criteria provided, multiple submitters, no conflicts",missense variant
+1754112,TP53,chr17,7674878,A,T,1,Likely pathogenic,"criteria provided, multiple submitters, no conflicts",missense variant
+43590,TP53,chr17,7674894,G,A,1,Pathogenic,"criteria provided, multiple submitters, no conflicts",nonsense
+482221,TP53,chr17,7674901,G,A,0,Benign/Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+492579,TP53,chr17,7675033,C,T,0,Likely benign,"criteria provided, multiple submitters, no conflicts",intron variant
+575702,TP53,chr17,7675078,G,T,1,Pathogenic/Likely pathogenic,"criteria provided, multiple submitters, no conflicts",missense variant
+376017,TP53,chr17,7675094,A,G,1,Pathogenic/Likely pathogenic,"criteria provided, multiple submitters, no conflicts",missense variant
+184717,TP53,chr17,7675102,C,T,0,Benign/Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+458545,TP53,chr17,7675136,G,A,1,Pathogenic/Likely pathogenic,"criteria provided, multiple submitters, no conflicts",missense variant
+4071354,TP53,chr17,7675177,C,A,0,Benign/Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+804214,TP53,chr17,7675184,A,G,1,Pathogenic,reviewed by expert panel,missense variant
+184863,TP53,chr17,7675199,G,A,1,Likely pathogenic,reviewed by expert panel,missense variant
+376563,TP53,chr17,7675209,A,C,1,Pathogenic,reviewed by expert panel,missense variant
+2687720,TP53,chr17,7675247,A,G,0,Benign/Likely benign,"criteria provided, multiple submitters, no conflicts",intron variant
+1908498,TP53,chr17,7675248,G,A,0,Likely benign,"criteria provided, multiple submitters, no conflicts",intron variant
+634690,TP53,chr17,7676031,A,C,1,Pathogenic/Likely pathogenic,"criteria provided, multiple submitters, no conflicts",missense variant
+233627,TP53,chr17,7676040,C,G,1,Pathogenic,reviewed by expert panel,missense variant
+793842,TP53,chr17,7676057,C,T,0,Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+634707,TP53,chr17,7676071,G,A,1,Pathogenic/Likely pathogenic,"criteria provided, multiple submitters, no conflicts",nonsense
+184372,TP53,chr17,7676153,G,A,0,Benign/Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+414038,TP53,chr17,7676159,A,T,0,Benign/Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+414034,TP53,chr17,7676195,T,C,0,Benign/Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+183721,TP53,chr17,7676246,A,G,0,Benign/Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+380385,TP53,chr17,7676283,G,A,0,Likely benign,"criteria provided, multiple submitters, no conflicts",intron variant
+1810327,TP53,chr17,7676283,G,T,0,Likely benign,"criteria provided, multiple submitters, no conflicts",intron variant
+922868,TP53,chr17,7676509,G,A,0,Likely benign,"criteria provided, multiple submitters, no conflicts",5 prime UTR variant
+232776,TP53,chr17,7676541,T,C,0,Benign/Likely benign,"criteria provided, multiple submitters, no conflicts",synonymous variant
+237941,TP53,chr17,7676584,G,A,0,Likely benign,reviewed by expert panel,missense variant

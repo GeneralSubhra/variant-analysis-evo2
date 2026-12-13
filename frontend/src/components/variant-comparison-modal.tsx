@@ -1,4 +1,4 @@
-import type { ClinvarVariant } from "~/utils/genome-api";
+import { EVO2_CALIBRATION_NOTE, type ClinvarVariant } from "~/utils/genome-api";
 import { Button } from "./ui/button";
 import { Check, ExternalLink, Shield, X } from "lucide-react";
 import {
@@ -74,20 +74,19 @@ export function VariantComparisonModal({
                                                 </span>
                                                 <span className="font-mono text-sm">
                                                     {(() => {
-                                                        const match =
-                                                            comparisonVariant.title.match(/(\w)>(\w)/);
-                                                        if (match && match.length === 3) {
-                                                            const [_, ref, alt] = match;
+                                                        const ref = comparisonVariant.reference;
+                                                        const alt = comparisonVariant.alternative;
+                                                        if (ref && alt) {
                                                             return (
                                                                 <>
                                                                     <span
-                                                                        className={getNucleotideColorClass(ref!)}
+                                                                        className={getNucleotideColorClass(ref)}
                                                                     >
                                                                         {ref}
                                                                     </span>
                                                                     <span>{">"}</span>
                                                                     <span
-                                                                        className={getNucleotideColorClass(alt!)}
+                                                                        className={getNucleotideColorClass(alt)}
                                                                     >
                                                                         {alt}
                                                                     </span>
@@ -192,6 +191,9 @@ export function VariantComparisonModal({
                                                     %
                                                 </div>
                                             </div>
+                                            <p className="mt-3 text-xs text-ink/75">
+                                                {EVO2_CALIBRATION_NOTE}
+                                            </p>
                                         </div>
                                     </div>
 

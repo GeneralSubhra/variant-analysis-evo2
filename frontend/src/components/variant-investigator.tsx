@@ -12,6 +12,7 @@ import {
   type InvestigateResult,
 } from "~/utils/agent-api";
 import { getClassificationColorClasses } from "~/utils/coloring-utils";
+import { EVO2_CALIBRATION_NOTE } from "~/utils/genome-api";
 
 type Data = Record<string, unknown>;
 
@@ -263,6 +264,7 @@ function Results({ result }: { result: InvestigateResult }) {
           />
         )}
       </div>
+      {!evo2Error && <p className="text-xs text-ink/75">{EVO2_CALIBRATION_NOTE}</p>}
 
       <div className="rounded-lg border-l-4 border-brand bg-brand-soft p-4 sm:p-5">
         <h4 className="field-label mb-1.5">

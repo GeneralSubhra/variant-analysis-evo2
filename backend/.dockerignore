@@ -1,0 +1,4 @@
+# The agent image needs only these two paths. Everything else (including .env) stays out of the build.
+*
+!requirements-agent.txt
+!variant_agent

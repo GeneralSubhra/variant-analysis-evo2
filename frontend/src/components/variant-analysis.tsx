@@ -3,6 +3,7 @@
 import {
     type AnalysisResult,
     analyzeVariantWithAPI,
+    EVO2_CALIBRATION_NOTE,
     type ClinvarVariant,
     type GeneBounds,
     type GeneFromSearch,
@@ -21,7 +22,6 @@ import {
     getNucleotideColorClass,
 } from "~/utils/coloring-utils";
 import { Button } from "./ui/button";
-import { match } from "node:assert";
 import { Zap } from "lucide-react";
 
 export interface VariantAnalysisHandle {
@@ -206,14 +206,8 @@ const VariantAnalysis = forwardRef<VariantAnalysisHandle, VariantAnalysisProps>(
                                     parseInt(variantPosition.replaceAll(",", "")),
                             )
                             .map((matchedVariant) => {
-                                const refAltMatch = matchedVariant.title.match(/(\w)>(\w)/);
-
-                                let ref = null;
-                                let alt = null;
-                                if (refAltMatch && refAltMatch.length === 3) {
-                                    ref = refAltMatch[1];
-                                    alt = refAltMatch[2];
-                                }
+                                const ref = matchedVariant.reference;
+                                const alt = matchedVariant.alternative;
 
                                 if (!ref || !alt) return null;
 
@@ -356,6 +350,7 @@ const VariantAnalysis = forwardRef<VariantAnalysisHandle, VariantAnalysisProps>(
                                     </div>
                                 </div>
                             </div>
+                            <p className="mt-4 text-xs text-ink/75">{EVO2_CALIBRATION_NOTE}</p>
                         </div>
                     )}
                 </CardContent>

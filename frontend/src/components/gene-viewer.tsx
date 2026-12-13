@@ -8,6 +8,7 @@ import {
   type GeneDetailsFromSearch,
   type GeneFromSearch,
   type ClinvarVariant,
+  type ClinvarFilter,
 } from "~/utils/genome-api";
 import { Button } from "./ui/button";
 import { ArrowLeft } from "lucide-react";
@@ -45,6 +46,12 @@ export default function GeneViewer({
   const [clinvarVariants, setClinvarVariants] = useState<ClinvarVariant[]>([]);
   const [isLoadingClinvar, setIsLoadingClinvar] = useState(false);
   const [clinvarError, setClinvarError] = useState<string | null>(null);
+  const [clinvarTotal, setClinvarTotal] = useState(0);
+  const [clinvarFilter, setClinvarFilter] = useState<ClinvarFilter>({
+    snvOnly: true, // only single-nucleotide variants can be scored
+    significance: "all",
+  });
+  const clinvarRequest = useRef(0);
 
   const [actualRange, setActualRange] = useState<{
     start: number;
@@ -116,7 +123,7 @@ export default function GeneViewer({
           geneDetails: fetchedDetail,
           geneBounds: fetchedGeneBounds,
           initialRange: fetchedRange,
-        } = await fetchGeneDetails(gene.gene_id);
+        } = await fetchGeneDetails(gene.gene_id, genomeId);
 
         setGeneDetail(fetchedDetail);
         setGeneBounds(fetchedGeneBounds);
@@ -125,6 +132,8 @@ export default function GeneViewer({
           setStartPosition(String(fetchedRange.start));
           setEndPosition(String(fetchedRange.end));
           await fetchGeneSequence(fetchedRange.start, fetchedRange.end);
+        } else {
+          setError(`No ${genomeId} coordinates found for this gene.`);
         }
       } catch {
         setError("Failed to load gene information. Please try again.");
@@ -134,7 +143,7 @@ export default function GeneViewer({
     };
 
     initializeGeneData();
-  }, [gene, fetchGeneSequence]);
+  }, [gene, genomeId, fetchGeneSequence]);
 
   const handleSequenceClick = useCallback(
     (position: number, nucleotide: string) => {
@@ -180,24 +189,34 @@ export default function GeneViewer({
     fetchGeneSequence(start, end);
   }, [startPosition, endPosition, fetchGeneSequence, geneBounds]);
 
-  const fetchClinvarVariants = async () => {
+  // offset 0 replaces the list; a higher offset appends the next page.
+  const fetchClinvarVariants = async (offset = 0) => {
     if (!gene.chrom || !geneBounds) return;
 
+    const request = ++clinvarRequest.current;
     setIsLoadingClinvar(true);
     setClinvarError(null);
+    if (!offset) setClinvarVariants([]);
 
     try {
-      const variants = await apiFetchClinvarVariants(
+      const { variants, total } = await apiFetchClinvarVariants(
         gene.chrom,
         geneBounds,
         genomeId,
+        clinvarFilter,
+        offset,
       );
-      setClinvarVariants(variants);
+      if (request !== clinvarRequest.current) return; // a newer request has started
+      setClinvarVariants((current) =>
+        offset ? [...current, ...variants] : variants,
+      );
+      setClinvarTotal(total);
     } catch (error) {
-      setClinvarError("Failed to fetch ClinVar variants");
-      setClinvarVariants([]);
+      if (request === clinvarRequest.current) {
+        setClinvarError("Failed to fetch ClinVar variants");
+      }
     } finally {
-      setIsLoadingClinvar(false);
+      if (request === clinvarRequest.current) setIsLoadingClinvar(false);
     }
   };
 
@@ -205,7 +224,7 @@ export default function GeneViewer({
     if (geneBounds) {
       fetchClinvarVariants();
     }
-  }, [geneBounds]);
+  }, [geneBounds, clinvarFilter]);
 
   const showComparison = (variant: ClinvarVariant) => {
     if (variant.evo2Result) {
@@ -270,7 +289,11 @@ export default function GeneViewer({
       />
 
       <KnownVariants
-        refreshVariants={fetchClinvarVariants}
+        refreshVariants={() => fetchClinvarVariants()}
+        loadMoreVariants={() => fetchClinvarVariants(clinvarVariants.length)}
+        clinvarTotal={clinvarTotal}
+        clinvarFilter={clinvarFilter}
+        onClinvarFilterChange={setClinvarFilter}
         showComparison={showComparison}
         updateClinvarVariant={updateClinvarVariant}
         clinvarVariants={clinvarVariants}

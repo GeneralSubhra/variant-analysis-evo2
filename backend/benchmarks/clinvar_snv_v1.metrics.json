@@ -1,0 +1,585 @@
+{
+  "benchmark": "clinvar_snv_v1",
+  "manifest_sha256": "36718b3f0ff6311c3489e0e1eeb6f8d7bc90c45142f0061d2eb3c0350f0b845e",
+  "manifest_created_utc": "2026-12-13T08:44:32+00:00",
+  "genome": "hg38",
+  "model": "evo2_7b",
+  "window_bp": 8192,
+  "gpu": "H100 (Modal)",
+  "scored_utc": [
+    "2026-12-13T08:48:37+00:00",
+    "2026-12-13T08:59:59+00:00"
+  ],
+  "variants_in_manifest": 300,
+  "variants_scored": 300,
+  "overall": {
+    "n": 300,
+    "positives": 150,
+    "negatives": 150,
+    "auroc": 0.9776,
+    "auprc": 0.9761,
+    "accuracy": 0.95,
+    "precision": 0.953,
+    "recall": 0.9467,
+    "specificity": 0.9533,
+    "f1": 0.9498,
+    "confusion": {
+      "tp": 142,
+      "fp": 7,
+      "tn": 143,
+      "fn": 8
+    },
+    "auroc_ci95": [
+      0.9621,
+      0.9912
+    ],
+    "auprc_ci95": [
+      0.9567,
+      0.9919
+    ]
+  },
+  "calibration_gene_vs_held_out": {
+    "BRCA1 (threshold fitted here)": {
+      "n": 50,
+      "positives": 25,
+      "negatives": 25,
+      "auroc": 0.9536,
+      "auprc": 0.9478,
+      "accuracy": 0.9,
+      "precision": 0.9167,
+      "recall": 0.88,
+      "specificity": 0.92,
+      "f1": 0.898,
+      "confusion": {
+        "tp": 22,
+        "fp": 2,
+        "tn": 23,
+        "fn": 3
+      },
+      "auroc_ci95": [
+        0.8964,
+        0.9968
+      ],
+      "auprc_ci95": [
+        0.8754,
+        0.997
+      ]
+    },
+    "held-out genes": {
+      "n": 250,
+      "positives": 125,
+      "negatives": 125,
+      "auroc": 0.9812,
+      "auprc": 0.9806,
+      "accuracy": 0.96,
+      "precision": 0.96,
+      "recall": 0.96,
+      "specificity": 0.96,
+      "f1": 0.96,
+      "confusion": {
+        "tp": 120,
+        "fp": 5,
+        "tn": 120,
+        "fn": 5
+      },
+      "auroc_ci95": [
+        0.9627,
+        0.9952
+      ],
+      "auprc_ci95": [
+        0.9595,
+        0.9959
+      ]
+    }
+  },
+  "by_gene": {
+    "BRCA1": {
+      "n": 50,
+      "positives": 25,
+      "negatives": 25,
+      "auroc": 0.9536,
+      "auprc": 0.9478,
+      "accuracy": 0.9,
+      "precision": 0.9167,
+      "recall": 0.88,
+      "specificity": 0.92,
+      "f1": 0.898,
+      "confusion": {
+        "tp": 22,
+        "fp": 2,
+        "tn": 23,
+        "fn": 3
+      },
+      "auroc_ci95": [
+        0.8964,
+        0.9968
+      ],
+      "auprc_ci95": [
+        0.8754,
+        0.997
+      ]
+    },
+    "BRCA2": {
+      "n": 50,
+      "positives": 25,
+      "negatives": 25,
+      "auroc": 0.9952,
+      "auprc": 0.9954,
+      "accuracy": 0.94,
+      "precision": 0.9583,
+      "recall": 0.92,
+      "specificity": 0.96,
+      "f1": 0.9388,
+      "confusion": {
+        "tp": 23,
+        "fp": 1,
+        "tn": 24,
+        "fn": 2
+      },
+      "auroc_ci95": [
+        0.9805,
+        1.0
+      ],
+      "auprc_ci95": [
+        0.9798,
+        1.0
+      ]
+    },
+    "CFTR": {
+      "n": 50,
+      "positives": 25,
+      "negatives": 25,
+      "auroc": 0.9776,
+      "auprc": 0.9847,
+      "accuracy": 0.96,
+      "precision": 0.96,
+      "recall": 0.96,
+      "specificity": 0.96,
+      "f1": 0.96,
+      "confusion": {
+        "tp": 24,
+        "fp": 1,
+        "tn": 24,
+        "fn": 1
+      },
+      "auroc_ci95": [
+        0.9269,
+        1.0
+      ],
+      "auprc_ci95": [
+        0.9503,
+        1.0
+      ]
+    },
+    "MLH1": {
+      "n": 50,
+      "positives": 25,
+      "negatives": 25,
+      "auroc": 0.944,
+      "auprc": 0.9484,
+      "accuracy": 0.94,
+      "precision": 0.9583,
+      "recall": 0.92,
+      "specificity": 0.96,
+      "f1": 0.9388,
+      "confusion": {
+        "tp": 23,
+        "fp": 1,
+        "tn": 24,
+        "fn": 2
+      },
+      "auroc_ci95": [
+        0.8647,
+        1.0
+      ],
+      "auprc_ci95": [
+        0.8644,
+        1.0
+      ]
+    },
+    "PTEN": {
+      "n": 50,
+      "positives": 25,
+      "negatives": 25,
+      "auroc": 0.9984,
+      "auprc": 0.9985,
+      "accuracy": 0.98,
+      "precision": 0.9615,
+      "recall": 1.0,
+      "specificity": 0.96,
+      "f1": 0.9804,
+      "confusion": {
+        "tp": 25,
+        "fp": 1,
+        "tn": 24,
+        "fn": 0
+      },
+      "auroc_ci95": [
+        0.9904,
+        1.0
+      ],
+      "auprc_ci95": [
+        0.9909,
+        1.0
+      ]
+    },
+    "TP53": {
+      "n": 50,
+      "positives": 25,
+      "negatives": 25,
+      "auroc": 0.976,
+      "auprc": 0.9666,
+      "accuracy": 0.98,
+      "precision": 0.9615,
+      "recall": 1.0,
+      "specificity": 0.96,
+      "f1": 0.9804,
+      "confusion": {
+        "tp": 25,
+        "fp": 1,
+        "tn": 24,
+        "fn": 0
+      },
+      "auroc_ci95": [
+        0.9286,
+        1.0
+      ],
+      "auprc_ci95": [
+        0.8987,
+        1.0
+      ]
+    }
+  },
+  "held_out_missense": {
+    "n": 56,
+    "positives": 48,
+    "negatives": 8,
+    "auroc": 0.8411,
+    "auprc": 0.9626,
+    "accuracy": 0.9464,
+    "precision": 0.9592,
+    "recall": 0.9792,
+    "specificity": 0.75,
+    "f1": 0.9691,
+    "confusion": {
+      "tp": 47,
+      "fp": 2,
+      "tn": 6,
+      "fn": 1
+    },
+    "auroc_ci95": [
+      0.6038,
+      1.0
+    ],
+    "auprc_ci95": [
+      0.9016,
+      1.0
+    ]
+  },
+  "by_consequence": {
+    "3 prime UTR variant": {
+      "n": 2,
+      "positives": 0,
+      "negatives": 2,
+      "auroc": null,
+      "auprc": null,
+      "accuracy": 0.5,
+      "precision": 0.0,
+      "recall": null,
+      "specificity": 0.5,
+      "f1": 0.0,
+      "confusion": {
+        "tp": 0,
+        "fp": 1,
+        "tn": 1,
+        "fn": 0
+      }
+    },
+    "5 prime UTR variant": {
+      "n": 5,
+      "positives": 0,
+      "negatives": 5,
+      "auroc": null,
+      "auprc": null,
+      "accuracy": 1.0,
+      "precision": null,
+      "recall": null,
+      "specificity": 1.0,
+      "f1": null,
+      "confusion": {
+        "tp": 0,
+        "fp": 0,
+        "tn": 5,
+        "fn": 0
+      }
+    },
+    "intron variant": {
+      "n": 44,
+      "positives": 6,
+      "negatives": 38,
+      "auroc": 1.0,
+      "auprc": 1.0,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "specificity": 1.0,
+      "f1": 1.0,
+      "confusion": {
+        "tp": 6,
+        "fp": 0,
+        "tn": 38,
+        "fn": 0
+      }
+    },
+    "missense variant": {
+      "n": 63,
+      "positives": 51,
+      "negatives": 12,
+      "auroc": 0.8382,
+      "auprc": 0.949,
+      "accuracy": 0.9206,
+      "precision": 0.9259,
+      "recall": 0.9804,
+      "specificity": 0.6667,
+      "f1": 0.9524,
+      "confusion": {
+        "tp": 50,
+        "fp": 4,
+        "tn": 8,
+        "fn": 1
+      }
+    },
+    "nonsense": {
+      "n": 62,
+      "positives": 62,
+      "negatives": 0,
+      "auroc": null,
+      "auprc": 1.0,
+      "accuracy": 0.9194,
+      "precision": 1.0,
+      "recall": 0.9194,
+      "specificity": null,
+      "f1": 0.958,
+      "confusion": {
+        "tp": 57,
+        "fp": 0,
+        "tn": 0,
+        "fn": 5
+      }
+    },
+    "splice acceptor variant": {
+      "n": 16,
+      "positives": 16,
+      "negatives": 0,
+      "auroc": null,
+      "auprc": 1.0,
+      "accuracy": 0.9375,
+      "precision": 1.0,
+      "recall": 0.9375,
+      "specificity": null,
+      "f1": 0.9677,
+      "confusion": {
+        "tp": 15,
+        "fp": 0,
+        "tn": 0,
+        "fn": 1
+      }
+    },
+    "splice donor variant": {
+      "n": 13,
+      "positives": 13,
+      "negatives": 0,
+      "auroc": null,
+      "auprc": 1.0,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "specificity": null,
+      "f1": 1.0,
+      "confusion": {
+        "tp": 13,
+        "fp": 0,
+        "tn": 0,
+        "fn": 0
+      }
+    },
+    "synonymous variant": {
+      "n": 95,
+      "positives": 2,
+      "negatives": 93,
+      "auroc": 0.7742,
+      "auprc": 0.5227,
+      "accuracy": 0.9684,
+      "precision": 0.3333,
+      "recall": 0.5,
+      "specificity": 0.9785,
+      "f1": 0.4,
+      "confusion": {
+        "tp": 1,
+        "fp": 2,
+        "tn": 91,
+        "fn": 1
+      }
+    }
+  },
+  "confidence_bins": {
+    "0.0-0.2": {
+      "n": 16,
+      "call_accuracy": 0.8125
+    },
+    "0.2-0.4": {
+      "n": 22,
+      "call_accuracy": 0.8182
+    },
+    "0.4-0.6": {
+      "n": 44,
+      "call_accuracy": 0.9318
+    },
+    "0.6-0.8": {
+      "n": 35,
+      "call_accuracy": 0.9714
+    },
+    "0.8-1.0": {
+      "n": 183,
+      "call_accuracy": 0.9781
+    }
+  },
+  "latency_s": {
+    "median": 2.222,
+    "p95": 2.401,
+    "max": 24.471,
+    "total": 694.8
+  },
+  "most_confident_errors": [
+    {
+      "clinvar_id": "37621",
+      "gene": "BRCA1",
+      "chromosome": "chr17",
+      "position": 43067691,
+      "reference": "A",
+      "alternative": "G",
+      "classification": "Benign",
+      "consequence": "missense variant",
+      "prediction": "Likely pathogenic",
+      "delta_score": -0.0029404163360595703,
+      "classification_confidence": 1.0
+    },
+    {
+      "clinvar_id": "90391",
+      "gene": "MLH1",
+      "chromosome": "chr3",
+      "position": 37017560,
+      "reference": "C",
+      "alternative": "G",
+      "classification": "Likely benign",
+      "consequence": "missense variant",
+      "prediction": "Likely pathogenic",
+      "delta_score": -0.003921627998352051,
+      "classification_confidence": 1.0
+    },
+    {
+      "clinvar_id": "141159",
+      "gene": "TP53",
+      "chromosome": "chr17",
+      "position": 7670706,
+      "reference": "G",
+      "alternative": "A",
+      "classification": "Likely benign",
+      "consequence": "missense variant",
+      "prediction": "Likely pathogenic",
+      "delta_score": -0.0038691163063049316,
+      "classification_confidence": 1.0
+    },
+    {
+      "clinvar_id": "495896",
+      "gene": "CFTR",
+      "chromosome": "chr7",
+      "position": 117559465,
+      "reference": "C",
+      "alternative": "A",
+      "classification": "Pathogenic/Likely pathogenic",
+      "consequence": "missense variant",
+      "prediction": "Likely benign",
+      "delta_score": -0.00015091896057128906,
+      "classification_confidence": 0.8505799026979171
+    },
+    {
+      "clinvar_id": "89616",
+      "gene": "MLH1",
+      "chromosome": "chr3",
+      "position": 37020463,
+      "reference": "G",
+      "alternative": "A",
+      "classification": "Pathogenic",
+      "consequence": "synonymous variant",
+      "prediction": "Likely benign",
+      "delta_score": -0.00031757354736328125,
+      "classification_confidence": 0.6657488243466778
+    },
+    {
+      "clinvar_id": "37421",
+      "gene": "BRCA1",
+      "chromosome": "chr17",
+      "position": 43106514,
+      "reference": "G",
+      "alternative": "A",
+      "classification": "Benign",
+      "consequence": "missense variant",
+      "prediction": "Likely pathogenic",
+      "delta_score": -0.0017405152320861816,
+      "classification_confidence": 0.5433621834412136
+    },
+    {
+      "clinvar_id": "55213",
+      "gene": "BRCA1",
+      "chromosome": "chr17",
+      "position": 43074522,
+      "reference": "C",
+      "alternative": "T",
+      "classification": "Pathogenic",
+      "consequence": "splice acceptor variant",
+      "prediction": "Likely benign",
+      "delta_score": -0.0005219578742980957,
+      "classification_confidence": 0.43907294177643486
+    },
+    {
+      "clinvar_id": "89765",
+      "gene": "MLH1",
+      "chromosome": "chr3",
+      "position": 37028923,
+      "reference": "G",
+      "alternative": "T",
+      "classification": "Pathogenic",
+      "consequence": "nonsense",
+      "prediction": "Likely benign",
+      "delta_score": -0.0005570650100708008,
+      "classification_confidence": 0.40013678113663514
+    },
+    {
+      "clinvar_id": "301463",
+      "gene": "PTEN",
+      "chromosome": "chr10",
+      "position": 87966988,
+      "reference": "T",
+      "alternative": "C",
+      "classification": "Benign",
+      "consequence": "3 prime UTR variant",
+      "prediction": "Likely pathogenic",
+      "delta_score": -0.0013489127159118652,
+      "classification_confidence": 0.28471202859602496
+    },
+    {
+      "clinvar_id": "51274",
+      "gene": "BRCA2",
+      "chromosome": "chr13",
+      "position": 32336731,
+      "reference": "C",
+      "alternative": "A",
+      "classification": "Pathogenic",
+      "consequence": "nonsense",
+      "prediction": "Likely benign",
+      "delta_score": -0.0006672143936157227,
+      "classification_confidence": 0.27797375081006503
+    }
+  ]
+}

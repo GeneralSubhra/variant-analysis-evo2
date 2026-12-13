@@ -1,0 +1,23 @@
+# Runs the agent service and the web app. Evo2 itself stays on Modal (see README, "Getting Started").
+#
+#   cp backend/.env.example backend/.env      # then set GOOGLE_API_KEY, and EVO2_ENDPOINT if you have one
+#   docker compose --env-file backend/.env up --build
+#
+# Then open http://localhost:3000
+services:
+  agent:
+    build: ./backend
+    env_file: backend/.env
+    ports:
+      - "8001:8001"
+
+  frontend:
+    build: ./frontend
+    environment:
+      # Same Modal URL the agent uses; empty disables the quick Evo2 score in the UI.
+      NEXT_PUBLIC_ANALYZE_SINGLE_VARIANT_BASE_URL: ${EVO2_ENDPOINT:-}
+      NEXT_PUBLIC_AGENT_ENDPOINT: http://localhost:8001/investigate
+    ports:
+      - "3000:3000"
+    depends_on:
+      - agent

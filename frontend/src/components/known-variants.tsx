@@ -2,9 +2,18 @@
 
 import {
     analyzeVariantWithAPI,
+    CLINVAR_SIGNIFICANCE,
+    type ClinvarFilter,
     type ClinvarVariant,
     type GeneFromSearch,
 } from "~/utils/genome-api";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "./ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { Button } from "./ui/button";
 import {
@@ -15,7 +24,6 @@ import {
     TableHeader,
     TableRow,
 } from "./ui/table";
-import { Viaoda_Libre } from "next/font/google";
 import {
     BarChart2,
     ExternalLink,
@@ -28,6 +36,10 @@ import { getClassificationColorClasses } from "~/utils/coloring-utils";
 
 export default function KnownVariants({
     refreshVariants,
+    loadMoreVariants,
+    clinvarTotal,
+    clinvarFilter,
+    onClinvarFilterChange,
     showComparison,
     updateClinvarVariant,
     clinvarVariants,
@@ -37,6 +49,10 @@ export default function KnownVariants({
     gene,
 }: {
     refreshVariants: () => void;
+    loadMoreVariants: () => void;
+    clinvarTotal: number;
+    clinvarFilter: ClinvarFilter;
+    onClinvarFilterChange: (filter: ClinvarFilter) => void;
     showComparison: (variant: ClinvarVariant) => void;
     updateClinvarVariant: (id: string, newVariant: ClinvarVariant) => void;
     clinvarVariants: ClinvarVariant[];
@@ -46,27 +62,9 @@ export default function KnownVariants({
     gene: GeneFromSearch;
 }) {
     const analyzeVariant = async (variant: ClinvarVariant) => {
-        let variantDetails = null;
-        const position = variant.location
-            ? parseInt(variant.location.replaceAll(",", ""))
-            : null;
-
-        const refAltMatch = variant.title.match(/(\w)>(\w)/);
-
-        if (refAltMatch && refAltMatch.length === 3) {
-            variantDetails = {
-                position,
-                reference: refAltMatch[1],
-                alternative: refAltMatch[2],
-            };
-        }
-
-        if (
-            !variantDetails ||
-            !variantDetails.position ||
-            !variantDetails.reference ||
-            !variantDetails.alternative
-        ) {
+        const position = parseInt(variant.location.replaceAll(",", ""));
+        const alternative = variant.alternative;
+        if (isNaN(position) || !alternative || !/^[ACGT]$/.test(alternative)) {
             return;
         }
 
@@ -77,8 +75,8 @@ export default function KnownVariants({
 
         try {
             const data = await analyzeVariantWithAPI({
-                position: variantDetails.position,
-                alternative: variantDetails.alternative,
+                position,
+                alternative,
                 genomeId: genomeId,
                 chromosome: gene.chrom,
             });
@@ -118,13 +116,59 @@ export default function KnownVariants({
                 </Button>
             </CardHeader>
             <CardContent>
+                <div className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-3">
+                    <label className="flex cursor-pointer items-center gap-2 text-sm text-ink">
+                        <input
+                            type="checkbox"
+                            className="h-4 w-4 cursor-pointer accent-brand"
+                            checked={clinvarFilter.snvOnly}
+                            onChange={(e) =>
+                                onClinvarFilterChange({
+                                    ...clinvarFilter,
+                                    snvOnly: e.target.checked,
+                                })
+                            }
+                        />
+                        Single-nucleotide variants only
+                    </label>
+                    <Select
+                        value={clinvarFilter.significance}
+                        onValueChange={(value) =>
+                            onClinvarFilterChange({
+                                ...clinvarFilter,
+                                significance: value as ClinvarFilter["significance"],
+                            })
+                        }
+                    >
+                        <SelectTrigger
+                            aria-label="Clinical significance"
+                            className="w-56 cursor-pointer bg-white"
+                        >
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {Object.entries(CLINVAR_SIGNIFICANCE).map(([value, label]) => (
+                                <SelectItem key={value} value={value}>
+                                    {label}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                    {clinvarVariants.length > 0 && (
+                        <span className="text-xs text-ink/75 tabular-nums sm:ml-auto">
+                            Showing {clinvarVariants.length.toLocaleString()} of{" "}
+                            {clinvarTotal.toLocaleString()}
+                        </span>
+                    )}
+                </div>
+
                 {clinvarError && (
                     <div className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
                         {clinvarError}
                     </div>
                 )}
 
-                {isLoadingClinvar ? (
+                {isLoadingClinvar && clinvarVariants.length === 0 ? (
                     <div className="flex h-48 items-center justify-center rounded-lg border border-ink/10">
                         <div className="h-6 w-6 animate-spin rounded-full border-2 border-ink/30 border-t-ink"></div>
                     </div>
@@ -238,12 +282,25 @@ export default function KnownVariants({
                                 ))}
                             </TableBody>
                         </Table>
+                        {clinvarVariants.length < clinvarTotal && (
+                            <div className="flex justify-center border-t border-ink/10 p-3">
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    className="cursor-pointer border-ink/20 bg-white text-ink hover:bg-brand-soft"
+                                    disabled={isLoadingClinvar}
+                                    onClick={loadMoreVariants}
+                                >
+                                    {isLoadingClinvar ? "Loading…" : "Load more variants"}
+                                </Button>
+                            </div>
+                        )}
                     </div>
                 ) : (
                     <div className="flex h-40 flex-col items-center justify-center rounded-lg border border-dashed border-ink/20 text-center">
                         <Search className="mb-3 h-8 w-8 text-ink/30" />
                         <p className="text-sm text-ink/75">
-                            No ClinVar variants found for this gene.
+                            No ClinVar variants match these filters.
                         </p>
                     </div>
                 )}

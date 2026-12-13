@@ -1,4 +1,3 @@
-import { Viaoda_Libre } from "next/font/google";
 import { env } from "~/env";
 
 export interface GenomeAssemblyFromSearch {
@@ -27,6 +26,11 @@ export interface GeneDetailsFromSearch {
     chrstop: number;
     strand?: string;
   }[];
+  locationhist?: {
+    assemblyaccver?: string;
+    chrstart: number;
+    chrstop: number;
+  }[];
   summary?: string;
   organism?: {
     scientificname: string;
@@ -47,6 +51,10 @@ export interface ClinvarVariant {
   gene_sort: string;
   chromosome: string;
   location: string;
+  // Alleles on the genome's forward strand. The title (c.181T>G) is written on the
+  // gene's strand, which is the complement for minus-strand genes such as BRCA1.
+  reference?: string;
+  alternative?: string;
   evo2Result?: {
     prediction: string;
     delta_score: number;
@@ -55,6 +63,25 @@ export interface ClinvarVariant {
   isAnalyzing?: boolean;
   evo2Error?: string;
 }
+
+// Values are ClinVar "clinsig_<value>[prop]" search properties.
+export const CLINVAR_SIGNIFICANCE = {
+  all: "Any significance",
+  pathogenic: "Pathogenic",
+  likely_pathogenic: "Likely pathogenic",
+  vus: "Uncertain significance",
+  likely_benign: "Likely benign",
+  benign: "Benign",
+  has_conflicts: "Conflicting",
+} as const;
+
+export interface ClinvarFilter {
+  snvOnly: boolean;
+  significance: keyof typeof CLINVAR_SIGNIFICANCE;
+}
+
+export const EVO2_CALIBRATION_NOTE =
+  "The Evo2 cut-off and confidence are calibrated on BRCA1 only. Treat them as indicative for other genes.";
 
 export interface AnalysisResult {
   position: number;
@@ -137,51 +164,53 @@ export async function getGenomeChromosomes(genomeId: string) {
   return { chromosomes };
 }
 
-export async function searchGenes(query: string, genome: string) {
+export async function searchGenes(
+  query: string,
+  genome: string,
+  browse?: { chromosome: string; offset: number },
+) {
   const url = "https://clinicaltables.nlm.nih.gov/api/ncbi_genes/v3/search";
   const params = new URLSearchParams({
     terms: query,
-    maxList: "10", // API default is 7; the BRCA1 gene itself ranks 8th for "BRCA1"
     df: "chromosome,Symbol,description,map_location,type_of_gene",
     ef: "chromosome,Symbol,description,map_location,type_of_gene,GenomicInfo,GeneID",
   });
+  if (browse) {
+    // Browse lists the protein-coding genes of one chromosome, a page at a time. NCBI names chrM "MT".
+    const chrom = browse.chromosome.replace(/^chr/, "").replace(/^M$/, "MT");
+    params.set("q", `chromosome:${chrom} AND type_of_gene:protein-coding`);
+    params.set("count", "50");
+    params.set("offset", String(browse.offset));
+  } else {
+    params.set("maxList", "10"); // API default is 7; the BRCA1 gene itself ranks 8th for "BRCA1"
+  }
   const response = await fetch(`${url}?${params}`);
   if (!response.ok) {
     throw new Error("NCBI API Error");
   }
 
+  // [total, codes, extra fields, display rows]
   const data = await response.json();
-  const results: GeneFromSearch[] = [];
+  const geneIds = data[2]?.GeneID ?? [];
+  const results: GeneFromSearch[] = (data[3] ?? []).map(
+    (display: string[], i: number) => ({
+      symbol: display[1],
+      name: display[2],
+      chrom:
+        browse?.chromosome ??
+        (display[0] === "MT" ? "chrM" : `chr${display[0]}`),
+      description: display[2],
+      gene_id: geneIds[i] ?? "",
+    }),
+  );
 
-  if (data[0] > 0) {
-    const fieldMap = data[2];
-    const geneIds = fieldMap.GeneID || [];
-    for (let i = 0; i < Math.min(10, data[0]); ++i) {
-      if (i < data[3].length) {
-        try {
-          const display = data[3][i];
-          let chrom = display[0];
-          if (chrom && !chrom.startsWith("chr")) {
-            chrom = `chr${chrom}`;
-          }
-          results.push({
-            symbol: display[1],
-            name: display[2],
-            chrom,
-            description: display[2],
-            gene_id: geneIds[i] || "",
-          });
-        } catch {
-          continue;
-        }
-      }
-    }
-  }
-
-  return { query, genome, results };
+  return { query, genome, results, total: Number(data[0]) };
 }
 
-export async function fetchGeneDetails(geneId: string): Promise<{
+export async function fetchGeneDetails(
+  geneId: string,
+  genomeId: string,
+): Promise<{
   geneDetails: GeneDetailsFromSearch | null;
   geneBounds: GeneBounds | null;
   initialRange: { start: number; end: number } | null;
@@ -202,8 +231,15 @@ export async function fetchGeneDetails(geneId: string): Promise<{
     if (detailData.result && detailData.result[geneId]) {
       const detail = detailData.result[geneId];
 
-      if (detail.genomicinfo && detail.genomicinfo.length > 0) {
-        const info = detail.genomicinfo[0];
+      // genomicinfo is always GRCh38; the GRCh37 (hg19) location is in locationhist, newest first.
+      const info =
+        genomeId === "hg19"
+          ? detail.locationhist?.find((h: { assemblyaccver?: string }) =>
+              h.assemblyaccver?.startsWith("GCF_000001405.25"),
+            )
+          : detail.genomicinfo?.[0];
+
+      if (info) {
 
         const minPos = Math.min(info.chrstart, info.chrstop);
         const maxPos = Math.max(info.chrstart, info.chrstop);
@@ -266,14 +302,22 @@ export async function fetchClinvarVariants(
   chrom: string,
   geneBound: GeneBounds,
   genomeId: string,
-): Promise<ClinvarVariant[]> {
+  filter: ClinvarFilter,
+  offset = 0,
+): Promise<{ variants: ClinvarVariant[]; total: number }> {
   const chromFormatted = chrom.replace(/^chr/i, "");
 
   const minBound = Math.min(geneBound.min, geneBound.max);
   const maxBound = Math.max(geneBound.min, geneBound.max);
 
   const positionField = genomeId === "hg19" ? "chrpos37" : "chrpos38";
-  const searchTerm = `${chromFormatted}[chromosome] AND ${minBound}:${maxBound}[${positionField}]`;
+  let searchTerm = `${chromFormatted}[chromosome] AND ${minBound}:${maxBound}[${positionField}]`;
+  if (filter.snvOnly) {
+    searchTerm += ' AND "single nucleotide variant"[Type of variation]';
+  }
+  if (filter.significance !== "all") {
+    searchTerm += ` AND clinsig_${filter.significance}[prop]`;
+  }
 
   const searchUrl =
     "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi";
@@ -281,7 +325,8 @@ export async function fetchClinvarVariants(
     db: "clinvar",
     term: searchTerm,
     retmode: "json",
-    retmax: "20",
+    retmax: "50",
+    retstart: String(offset),
   });
 
   const searchResponse = await fetch(`${searchUrl}?${searchParams.toString()}`);
@@ -297,8 +342,7 @@ export async function fetchClinvarVariants(
     !searchData.esearchresult.idlist ||
     searchData.esearchresult.idlist.length === 0
   ) {
-    console.log("No ClinVar variants found");
-    return [];
+    return { variants: [], total: 0 };
   }
 
   const variantIds = searchData.esearchresult.idlist;
@@ -327,6 +371,17 @@ export async function fetchClinvarVariants(
   if (summaryData.result && summaryData.result.uids) {
     for (const id of summaryData.result.uids) {
       const variant = summaryData.result[id];
+      // location_sort is always GRCh38; the GRCh37 (hg19) position is in variation_loc.
+      const position =
+        genomeId === "hg19"
+          ? variant.variation_set?.[0]?.variation_loc?.find(
+              (loc: { assembly_name?: string }) => loc.assembly_name === "GRCh37",
+            )?.start
+          : variant.location_sort;
+      // canonical_spdi looks like "NC_000017.11:43106486:A:C".
+      const [, , reference, alternative] = (
+        variant.variation_set?.[0]?.canonical_spdi ?? ""
+      ).split(":");
       variants.push({
         clinvar_id: id,
         title: variant.title,
@@ -338,17 +393,17 @@ export async function fetchClinvarVariants(
           )
           .join(" "),
         classification:
-          variant.germline_classification.description || "Unknown",
+          variant.germline_classification?.description || "Unknown",
         gene_sort: variant.gene_sort || "",
         chromosome: chromFormatted,
-        location: variant.location_sort
-          ? parseInt(variant.location_sort).toLocaleString()
-          : "Unknown",
+        location: position ? parseInt(position).toLocaleString() : "Unknown",
+        reference,
+        alternative,
       });
     }
   }
 
-  return variants;
+  return { variants, total: Number(searchData.esearchresult.count) };
 }
 
 export async function analyzeVariantWithAPI({

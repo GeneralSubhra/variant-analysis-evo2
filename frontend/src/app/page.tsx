@@ -35,7 +35,9 @@ export default function HomePage() {
   const [mode, setMode] = useState<Mode>("search");
   const [starCount, setStarCount] = useState<number | null>(null);
   const [searchCount, setSearchCount] = useState(0);
+  const [totalResults, setTotalResults] = useState(0);
   const resultsRef = useRef<HTMLDivElement>(null);
+  const searchRequest = useRef(0);
 
   // Bring the results card into view after each search the user starts.
   useEffect(() => {
@@ -61,7 +63,8 @@ export default function HomePage() {
         setIsLoading(true);
         const data = await getAvailableGenomes();
         if (data.genomes && data.genomes["Human"]) {
-          setGenomes(data.genomes["Human"]);
+          // Gene coordinates, ClinVar positions and the agent exist for these two assemblies only.
+          setGenomes(data.genomes["Human"].filter((genome) => genome.id === "hg38" || genome.id === "hg19"));
         }
       } catch (err) {
         setError("Failed to load Genome data")
@@ -75,44 +78,41 @@ export default function HomePage() {
   useEffect(() => {
     const fetchChromosome = async () => {
       try {
-        setIsLoading(true);
         const data = await getGenomeChromosomes(selectedGenome);
         setChromosomes(data.chromosomes);
-        console.log(data.chromosomes);
         if (data.chromosomes.length > 0) {
           setSelectedChromosome(data.chromosomes[0]!.name);
         }
       } catch (err) {
         setError("Failed to load chromosome data")
-      } finally {
-        //setIsLoading(false);
       }
     }
     fetchChromosome();
   }, [selectedGenome])
 
-  const performGeneSearch = async (query: string, genome: string, filterFunc?: (gene: GeneFromSearch) => boolean,
+  // browse = one page of the genes on a chromosome; an offset above 0 appends to the list.
+  const performGeneSearch = async (query: string, genome: string, browse?: { chromosome: string; offset: number },
   ) => {
+    const request = ++searchRequest.current;
+    const append = !!browse?.offset;
     try {
       setIsLoading(true);
-      const data = await searchGenes(query, genome);
-      const result = filterFunc ? data.results.filter(filterFunc) : data.results;
-      console.log(result);
-      setSearchResults(result);
+      setError(null);
+      if (!append) setSearchResults([]);
+      const data = await searchGenes(query, genome, browse);
+      if (request !== searchRequest.current) return; // a newer search has started
+      setSearchResults((current) => append ? [...current, ...data.results] : data.results);
+      setTotalResults(data.total);
     } catch (err) {
-      setError("Failed to search genes")
+      if (request === searchRequest.current) setError("Failed to search genes")
     } finally {
-      setIsLoading(false);
+      if (request === searchRequest.current) setIsLoading(false);
     }
   };
 
   useEffect(() => {
     if (!selectedChromosome || mode !== "browse") return;
-    performGeneSearch(
-      selectedChromosome,
-      selectedGenome,
-      (gene: GeneFromSearch) => gene.chrom === selectedChromosome,
-    );
+    performGeneSearch("", selectedGenome, { chromosome: selectedChromosome, offset: 0 });
   }, [selectedChromosome, selectedGenome, mode]);
 
 
@@ -127,15 +127,7 @@ export default function HomePage() {
     setSearchResults([]);
     setSelectedGene(null);
     setError(null);
-
-    if (newMode === "browse" && selectedChromosome) {
-      performGeneSearch(
-        selectedChromosome,
-        selectedGenome,
-        (gene: GeneFromSearch) => gene.chrom === selectedChromosome,
-      );
-    }
-    setMode(newMode);
+    setMode(newMode); // the effect above loads the chromosome's genes when this is "browse"
   }
 
   const loadExample = (symbol: string) => {
@@ -329,7 +321,7 @@ export default function HomePage() {
               {(mode === "browse" || searchCount > 0) && (
                 <div ref={resultsRef} className="scroll-mt-24">
                   <Card>
-                    {searchResults.length > 0 && !isLoading && <CardHeader>
+                    {searchResults.length > 0 && <CardHeader>
                       <CardTitle>
                         {mode === "search" ? (
                           <>
@@ -339,18 +331,18 @@ export default function HomePage() {
                           </>
                         ) : (
                           <>
-                            Genes on <span className="font-mono">{selectedChromosome}</span>:{" "}
+                            Protein-coding genes on <span className="font-mono">{selectedChromosome}</span>:{" "}
                             <span className="font-mono text-ink tabular-nums">
-                              {searchResults.length} found
+                              {searchResults.length} of {totalResults.toLocaleString()}
                             </span>
                           </>
                         )}
                       </CardTitle>
                     </CardHeader>}
-                    <CardContent className={searchResults.length > 0 && !isLoading ? "" : "pt-5 sm:pt-6"}>
+                    <CardContent className={searchResults.length > 0 ? "" : "pt-5 sm:pt-6"}>
                       {error && <div className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}
                       </div>}
-                      {isLoading ? (
+                      {isLoading && searchResults.length === 0 ? (
                         <div className="overflow-hidden rounded-lg border border-ink/10" aria-busy="true">
                           {Array.from({ length: 5 }, (_, i) => (
                             <div key={i} className="flex items-center gap-4 border-b border-ink/10 px-4 py-4 last:border-0 motion-safe:animate-pulse">
@@ -394,6 +386,19 @@ export default function HomePage() {
                               ))}
                             </TableBody>
                           </Table>
+                          {mode === "browse" && searchResults.length < totalResults && (
+                            <div className="flex justify-center border-t border-ink/10 p-3">
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="cursor-pointer border-ink/20 bg-white text-ink hover:bg-brand-soft"
+                                disabled={isLoading}
+                                onClick={() => performGeneSearch("", selectedGenome, { chromosome: selectedChromosome, offset: searchResults.length })}
+                              >
+                                {isLoading ? "Loading…" : "Load more genes"}
+                              </Button>
+                            </div>
+                          )}
                         </div>
                       ) : !error && (
                         <div className="flex h-40 flex-col items-center justify-center rounded-lg border border-dashed border-ink/20 text-center">

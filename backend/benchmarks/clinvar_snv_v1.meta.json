@@ -1,0 +1,34 @@
+{
+  "name": "clinvar_snv_v1",
+  "created_utc": "2026-12-13T08:44:32+00:00",
+  "source": "NCBI ClinVar via E-utilities (esearch + esummary)",
+  "genome": "hg38",
+  "genes": [
+    "BRCA1",
+    "BRCA2",
+    "TP53",
+    "CFTR",
+    "MLH1",
+    "PTEN"
+  ],
+  "per_class_per_gene": 25,
+  "seed": 0,
+  "positive_label": [
+    "Likely pathogenic",
+    "Pathogenic",
+    "Pathogenic/Likely pathogenic"
+  ],
+  "negative_label": [
+    "Benign",
+    "Benign/Likely benign",
+    "Likely benign"
+  ],
+  "review_statuses": [
+    "criteria provided, multiple submitters, no conflicts",
+    "practice guideline",
+    "reviewed by expert panel"
+  ],
+  "variants": 300,
+  "positives": 150,
+  "sha256": "36718b3f0ff6311c3489e0e1eeb6f8d7bc90c45142f0061d2eb3c0350f0b845e"
+}

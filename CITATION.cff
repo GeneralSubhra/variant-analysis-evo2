@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use GenomixAI in your work, please cite it using these details."
+title: "GenomixAI: an AI agent for DNA variant analysis with Evo2, ClinVar, Ensembl VEP, AlphaFold and AlphaMissense"
+type: software
+authors:
+  - family-names: Paul
+    given-names: Subhranil
+repository-code: "https://github.com/GeneralSubhra/variant-analysis-evo2"
+license: Apache-2.0

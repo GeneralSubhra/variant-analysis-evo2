@@ -216,3 +216,9 @@ node_modules/
 
 # Next.js build output
 .next/
+
+# Local test scripts (not committed)
+backend/tests/
+
+# The Python template above ignores every "lib/" folder; the frontend keeps source code in one.
+!frontend/src/lib/
