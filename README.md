@@ -13,11 +13,11 @@ An AI agent that investigates a single DNA variant with **Evo2**, **ClinVar**, *
 ![Google ADK](https://img.shields.io/badge/Google%20ADK-Gemini-4285F4?logo=google&logoColor=white)
 ![Modal](https://img.shields.io/badge/GPU-Modal%20H100-7FEE64)
 
-[Demo](#demo) · [How to use](#how-to-use) · [Features](#key-features) · [Architecture](#architecture) · [Getting started](#getting-started) · [Limitations](#limitations)
+[How to use](#how-to-use) · [Features](#key-features) · [Architecture](#architecture) · [Getting started](#getting-started) · [Limitations](#limitations)
 
 <a href="docs/demo.mp4"><img src="docs/demo.gif" alt="GenomixAI demo: searching BRCA1, investigating chr17:43106487 A>C and reading the agent report with the 3D protein structure" width="100%"></a>
 
-<sub>Real run on BRCA1 <code>chr17:43106487 A&gt;C</code>. The ~30 s wait for the agent is cut, and the GIF plays at 2×. <a href="docs/demo.mp4">Watch it at normal speed (MP4)</a>.</sub>
+<sub>Real run on BRCA1 <code>chr17:43106487 A&gt;C</code>.</sub>
 
 </div>
 
@@ -37,10 +37,6 @@ You enter one DNA variant. An agent built with **Google ADK** and **Gemini** the
 5. writes one report that says where the sources agree or disagree.
 
 The app shows the evidence side by side and highlights the affected residue in an interactive 3D structure.
-
-## Demo
-
-Click the GIF above, or open [`docs/demo.mp4`](docs/demo.mp4), to watch the walkthrough at normal speed. The screenshots below are taken from the same run.
 
 ## How to use
 
