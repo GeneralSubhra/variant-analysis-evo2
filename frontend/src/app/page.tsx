@@ -48,7 +48,7 @@ export default function HomePage() {
 
   useEffect(() => {
     fetch("https://api.github.com/repos/GeneralSubhra/variant-analysis-evo2")
-      .then((res) => res.json())
+      .then((res) => res.json() as Promise<{ stargazers_count?: number }>)
       .then((data) => {
         if (data.stargazers_count !== undefined) {
           setStarCount(data.stargazers_count);
@@ -62,17 +62,17 @@ export default function HomePage() {
       try {
         setIsLoading(true);
         const data = await getAvailableGenomes();
-        if (data.genomes && data.genomes["Human"]) {
+        if (data.genomes.Human) {
           // Gene coordinates, ClinVar positions and the agent exist for these two assemblies only.
-          setGenomes(data.genomes["Human"].filter((genome) => genome.id === "hg38" || genome.id === "hg19"));
+          setGenomes(data.genomes.Human.filter((genome) => genome.id === "hg38" || genome.id === "hg19"));
         }
-      } catch (err) {
+      } catch {
         setError("Failed to load Genome data")
       } finally {
         setIsLoading(false);
       }
     }
-    fetchGenomes();
+    void fetchGenomes();
   }, [])
 
   useEffect(() => {
@@ -83,11 +83,11 @@ export default function HomePage() {
         if (data.chromosomes.length > 0) {
           setSelectedChromosome(data.chromosomes[0]!.name);
         }
-      } catch (err) {
+      } catch {
         setError("Failed to load chromosome data")
       }
     }
-    fetchChromosome();
+    void fetchChromosome();
   }, [selectedGenome])
 
   // browse = one page of the genes on a chromosome; an offset above 0 appends to the list.
@@ -103,7 +103,7 @@ export default function HomePage() {
       if (request !== searchRequest.current) return; // a newer search has started
       setSearchResults((current) => append ? [...current, ...data.results] : data.results);
       setTotalResults(data.total);
-    } catch (err) {
+    } catch {
       if (request === searchRequest.current) setError("Failed to search genes")
     } finally {
       if (request === searchRequest.current) setIsLoading(false);
@@ -112,7 +112,7 @@ export default function HomePage() {
 
   useEffect(() => {
     if (!selectedChromosome || mode !== "browse") return;
-    performGeneSearch("", selectedGenome, { chromosome: selectedChromosome, offset: 0 });
+    void performGeneSearch("", selectedGenome, { chromosome: selectedChromosome, offset: 0 });
   }, [selectedChromosome, selectedGenome, mode]);
 
 
@@ -134,7 +134,7 @@ export default function HomePage() {
     setMode("search");
     setSearchQuery(symbol);
     setSearchCount((count) => count + 1);
-    performGeneSearch(symbol, selectedGenome);
+    void performGeneSearch(symbol, selectedGenome);
 
   }
 
@@ -143,7 +143,7 @@ export default function HomePage() {
     if (!searchQuery.trim()) return;
     //perform gene search
     setSearchCount((count) => count + 1);
-    performGeneSearch(searchQuery, selectedGenome);
+    void performGeneSearch(searchQuery, selectedGenome);
 
   }
 

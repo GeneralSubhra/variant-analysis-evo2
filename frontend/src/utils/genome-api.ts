@@ -92,6 +92,56 @@ export interface AnalysisResult {
   classification_confidence: number;
 }
 
+// Shapes of the parts of the UCSC, NCBI and ClinVar responses this file reads.
+interface UcscGenomesResponse {
+  ucscGenomes?: Record<
+    string,
+    { organism: string; description: string; sourceName: string; active?: number }
+  >;
+}
+
+interface UcscChromosomesResponse {
+  chromosomes?: Record<string, number>;
+}
+
+interface UcscSequenceResponse {
+  dna?: string;
+  error?: string;
+}
+
+// [total, codes, extra fields, display rows]; a display row follows the "df" parameter.
+type NcbiGeneSearchResponse = [
+  number,
+  string[],
+  { GeneID?: string[] } | null,
+  [chromosome: string, symbol: string, description: string, ...rest: string[]][] | null,
+];
+
+interface GeneSummaryResponse {
+  result?: Record<string, GeneDetailsFromSearch>;
+}
+
+interface ClinvarSearchResponse {
+  esearchresult?: { idlist?: string[]; count?: string };
+}
+
+interface ClinvarSummary {
+  title: string;
+  obj_type: string;
+  gene_sort: string;
+  location_sort?: string;
+  germline_classification?: { description?: string };
+  variation_set?: {
+    canonical_spdi?: string;
+    variation_loc?: { assembly_name?: string; start?: string }[];
+  }[];
+}
+
+interface ClinvarSummaryResponse {
+  // "uids" lists the ids; every other key is one of those ids.
+  result?: { uids?: string[] } & Record<string, unknown>;
+}
+
 export async function getAvailableGenomes() {
   const apiUrl = "https://api.genome.ucsc.edu/list/ucscGenomes";
   const response = await fetch(apiUrl);
@@ -99,7 +149,7 @@ export async function getAvailableGenomes() {
     throw new Error("Failed to fetch genome list from UCSC API");
   }
 
-  const genomeData = await response.json();
+  const genomeData = (await response.json()) as UcscGenomesResponse;
   if (!genomeData.ucscGenomes) {
     throw new Error("UCSC API error: missing ucscGenomes");
   }
@@ -108,11 +158,10 @@ export async function getAvailableGenomes() {
   const structuredGenomes: Record<string, GenomeAssemblyFromSearch[]> = {};
 
   for (const genomeId in genomes) {
-    const genomeInfo = genomes[genomeId];
+    const genomeInfo = genomes[genomeId]!;
     const organism = genomeInfo.organism || "Other";
 
-    if (!structuredGenomes[organism]) structuredGenomes[organism] = [];
-    structuredGenomes[organism].push({
+    (structuredGenomes[organism] ??= []).push({
       id: genomeId,
       name: genomeInfo.description || genomeId,
       sourceName: genomeInfo.sourceName || genomeId,
@@ -130,23 +179,20 @@ export async function getGenomeChromosomes(genomeId: string) {
     throw new Error("Failed to fetch chromosome list from UCSC API");
   }
 
-  const chromosomeData = await response.json();
+  const chromosomeData = (await response.json()) as UcscChromosomesResponse;
   if (!chromosomeData.chromosomes) {
     throw new Error("UCSC API error: missing chromosomes");
   }
 
   const chromosomes: ChromosomeFromSearch[] = [];
-  for (const chromId in chromosomeData.chromosomes) {
+  for (const [chromId, size] of Object.entries(chromosomeData.chromosomes)) {
     if (
       chromId.includes("_") ||
       chromId.includes("Un") ||
       chromId.includes("random")
     )
       continue;
-    chromosomes.push({
-      name: chromId,
-      size: chromosomeData.chromosomes[chromId],
-    });
+    chromosomes.push({ name: chromId, size });
   }
 
   // chr1, chr2, ... chrX, chrY
@@ -189,11 +235,10 @@ export async function searchGenes(
     throw new Error("NCBI API Error");
   }
 
-  // [total, codes, extra fields, display rows]
-  const data = await response.json();
+  const data = (await response.json()) as NcbiGeneSearchResponse;
   const geneIds = data[2]?.GeneID ?? [];
   const results: GeneFromSearch[] = (data[3] ?? []).map(
-    (display: string[], i: number) => ({
+    (display, i) => ({
       symbol: display[1],
       name: display[2],
       chrom:
@@ -226,21 +271,20 @@ export async function fetchGeneDetails(
       return { geneDetails: null, geneBounds: null, initialRange: null };
     }
 
-    const detailData = await detailsResponse.json();
+    const detailData = (await detailsResponse.json()) as GeneSummaryResponse;
+    const detail = detailData.result?.[geneId];
 
-    if (detailData.result && detailData.result[geneId]) {
-      const detail = detailData.result[geneId];
+    if (detail) {
 
       // genomicinfo is always GRCh38; the GRCh37 (hg19) location is in locationhist, newest first.
       const info =
         genomeId === "hg19"
-          ? detail.locationhist?.find((h: { assemblyaccver?: string }) =>
+          ? detail.locationhist?.find((h) =>
               h.assemblyaccver?.startsWith("GCF_000001405.25"),
             )
           : detail.genomicinfo?.[0];
 
       if (info) {
-
         const minPos = Math.min(info.chrstart, info.chrstop);
         const maxPos = Math.max(info.chrstart, info.chrstop);
         const bounds = { min: minPos, max: maxPos };
@@ -255,7 +299,7 @@ export async function fetchGeneDetails(
     }
 
     return { geneDetails: null, geneBounds: null, initialRange: null };
-  } catch (err) {
+  } catch {
     return { geneDetails: null, geneBounds: null, initialRange: null };
   }
 }
@@ -278,7 +322,7 @@ export async function fetchGeneSequence(
 
     const apiUrl = `https://api.genome.ucsc.edu/getData/sequence?genome=${genomeId};chrom=${chromosome};start=${apiStart};end=${apiEnd}`;
     const response = await fetch(apiUrl);
-    const data = await response.json();
+    const data = (await response.json()) as UcscSequenceResponse;
 
     const actualRange = { start, end };
 
@@ -289,7 +333,7 @@ export async function fetchGeneSequence(
     const sequence = data.dna.toUpperCase();
 
     return { sequence, actualRange };
-  } catch (err) {
+  } catch {
     return {
       sequence: "",
       actualRange: { start, end },
@@ -335,17 +379,12 @@ export async function fetchClinvarVariants(
     throw new Error("ClinVar search failed: " + searchResponse.statusText);
   }
 
-  const searchData = await searchResponse.json();
+  const searchData = (await searchResponse.json()) as ClinvarSearchResponse;
+  const variantIds = searchData.esearchresult?.idlist;
 
-  if (
-    !searchData.esearchresult ||
-    !searchData.esearchresult.idlist ||
-    searchData.esearchresult.idlist.length === 0
-  ) {
+  if (!variantIds?.length) {
     return { variants: [], total: 0 };
   }
-
-  const variantIds = searchData.esearchresult.idlist;
 
   const summaryUrl =
     "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi";
@@ -365,17 +404,17 @@ export async function fetchClinvarVariants(
     );
   }
 
-  const summaryData = await summaryResponse.json();
+  const summaryData = (await summaryResponse.json()) as ClinvarSummaryResponse;
   const variants: ClinvarVariant[] = [];
 
-  if (summaryData.result && summaryData.result.uids) {
+  if (summaryData.result?.uids) {
     for (const id of summaryData.result.uids) {
-      const variant = summaryData.result[id];
+      const variant = summaryData.result[id] as ClinvarSummary;
       // location_sort is always GRCh38; the GRCh37 (hg19) position is in variation_loc.
       const position =
         genomeId === "hg19"
           ? variant.variation_set?.[0]?.variation_loc?.find(
-              (loc: { assembly_name?: string }) => loc.assembly_name === "GRCh37",
+              (loc) => loc.assembly_name === "GRCh37",
             )?.start
           : variant.location_sort;
       // canonical_spdi looks like "NC_000017.11:43106486:A:C".
@@ -388,12 +427,13 @@ export async function fetchClinvarVariants(
         variation_type: (variant.obj_type || "Unknown")
           .split(" ")
           .map(
-            (word: string) =>
+            (word) =>
               word.charAt(0).toUpperCase() + word.slice(1).toLowerCase(),
           )
           .join(" "),
+        // "Unknown" when the description is missing or an empty string.
         classification:
-          variant.germline_classification?.description || "Unknown",
+          (variant.germline_classification?.description ?? "") || "Unknown",
         gene_sort: variant.gene_sort || "",
         chromosome: chromFormatted,
         location: position ? parseInt(position).toLocaleString() : "Unknown",
@@ -403,7 +443,7 @@ export async function fetchClinvarVariants(
     }
   }
 
-  return { variants, total: Number(searchData.esearchresult.count) };
+  return { variants, total: Number(searchData.esearchresult?.count) };
 }
 
 export async function analyzeVariantWithAPI({
@@ -441,5 +481,5 @@ export async function analyzeVariantWithAPI({
     throw new Error("Failed to analyze variant " + errorText);
   }
 
-  return await response.json();
+  return (await response.json()) as AnalysisResult;
 }

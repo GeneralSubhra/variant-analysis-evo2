@@ -142,7 +142,7 @@ export default function GeneViewer({
       }
     };
 
-    initializeGeneData();
+    void initializeGeneData();
   }, [gene, genomeId, fetchGeneSequence]);
 
   const handleSequenceClick = useCallback(
@@ -186,7 +186,7 @@ export default function GeneViewer({
     }
 
     setError(null);
-    fetchGeneSequence(start, end);
+    void fetchGeneSequence(start, end);
   }, [startPosition, endPosition, fetchGeneSequence, geneBounds]);
 
   // offset 0 replaces the list; a higher offset appends the next page.
@@ -211,7 +211,7 @@ export default function GeneViewer({
         offset ? [...current, ...variants] : variants,
       );
       setClinvarTotal(total);
-    } catch (error) {
+    } catch {
       if (request === clinvarRequest.current) {
         setClinvarError("Failed to fetch ClinVar variants");
       }
@@ -222,7 +222,7 @@ export default function GeneViewer({
 
   useEffect(() => {
     if (geneBounds) {
-      fetchClinvarVariants();
+      void fetchClinvarVariants();
     }
   }, [geneBounds, clinvarFilter]);
 

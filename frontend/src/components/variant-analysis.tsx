@@ -52,7 +52,7 @@ const VariantAnalysis = forwardRef<VariantAnalysisHandle, VariantAnalysisProps>(
         ref,
     ) => {
         const [variantPosition, setVariantPosition] = useState<string>(
-            geneBounds?.min?.toString() || "",
+            geneBounds?.min?.toString() ?? "",
         );
         const [variantReference, setVariantReference] = useState("");
         const [variantAlternative, setVariantAlternative] = useState("");
@@ -260,7 +260,7 @@ const VariantAnalysis = forwardRef<VariantAnalysisHandle, VariantAnalysisProps>(
                                                     className="cursor-pointer border-ink/20 bg-white text-ink hover:bg-brand-soft"
                                                     onClick={() => {
                                                         setVariantAlternative(alt);
-                                                        handleVariantSubmit(
+                                                        void handleVariantSubmit(
                                                             variantPosition.replaceAll(",", ""),
                                                             alt,
                                                         );
@@ -358,5 +358,6 @@ const VariantAnalysis = forwardRef<VariantAnalysisHandle, VariantAnalysisProps>(
         );
     },
 );
+VariantAnalysis.displayName = "VariantAnalysis";
 
 export default VariantAnalysis;

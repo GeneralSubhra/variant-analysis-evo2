@@ -1,6 +1,6 @@
 # Runs the Next.js dev server, the same way the README runs the app locally.
-# ponytail: dev server instead of `next build` + `next start`, because the production build
-# currently stops on ESLint errors. Switch to a built image once `npm run check` passes.
+# ponytail: dev server, so NEXT_PUBLIC_* can be set when the container starts. For a production
+# image, pass them as build arguments and switch to `next build` + `next start`.
 FROM node:20-slim
 WORKDIR /app
 COPY package.json package-lock.json ./

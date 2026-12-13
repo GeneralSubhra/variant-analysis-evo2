@@ -13,7 +13,7 @@ export function VariantComparisonModal({
     comparisonVariant: ClinvarVariant | null;
     onClose: () => void;
 }) {
-    if (!comparisonVariant || !comparisonVariant.evo2Result) return null;
+    if (!comparisonVariant?.evo2Result) return null;
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink-strong/40 p-4 backdrop-blur-sm">
@@ -38,7 +38,7 @@ export function VariantComparisonModal({
 
                 {/* Modal content */}
                 <div className="p-5">
-                    {comparisonVariant && comparisonVariant.evo2Result && (
+                    {comparisonVariant.evo2Result && (
                         <div className="space-y-6">
                             <div className="rounded-lg border border-ink/10 bg-page p-4">
                                 <h4 className="mb-3 text-sm font-semibold text-ink-strong">
