@@ -15,11 +15,12 @@ Open http://localhost:3000. Without `EVO2_ENDPOINT` the agent still runs and rep
 
 ## Before you open a pull request
 
-- **Backend:** run the tests. The agent tests call the live Ensembl, ClinVar and AlphaFold services, so they need a network connection but no API key.
+- **Backend:** run the tests. The offline tests mock every HTTP call and need no network, API key or GPU; CI runs them on every pull request. The remaining agent tests call the live Ensembl, ClinVar and AlphaFold services, so they need a network connection but no API key.
 
   ```bash
   cd backend
-  python -m pytest -q
+  python -m pytest test_agent_tools_offline.py -q   # offline, runs in CI
+  python -m pytest -q                               # everything, incl. live services
   ```
 
 - **Frontend:** run `npm run typecheck` in `frontend/` and make sure your change adds no new errors.

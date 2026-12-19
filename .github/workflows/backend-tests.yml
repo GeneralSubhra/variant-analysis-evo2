@@ -1,0 +1,28 @@
+name: Backend tests
+
+on:
+  push:
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend-tests.yml"
+  pull_request:
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend-tests.yml"
+
+jobs:
+  offline-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test dependencies
+        run: pip install requests pytest
+      # Offline tests mock every HTTP call, so CI needs no network
+      # services, API keys, or GPU. The live tests in
+      # test_variant_agent.py stay a manual check.
+      - name: Run offline agent tool tests
+        working-directory: backend
+        run: python -m pytest test_agent_tools_offline.py -q
