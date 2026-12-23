@@ -6,6 +6,7 @@ import type {
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { ExternalLink } from "lucide-react";
 
+/** Summary card for the selected gene: identifiers, genomic position and NCBI description. */
 export function GeneInformation({
     gene,
     geneDetail,
@@ -78,11 +79,11 @@ export function GeneInformation({
                                 <span className="text-sm">
                                     <a
                                         href={`https://www.ncbi.nlm.nih.gov/gene/${gene.gene_id}`}
-                                        target="_blank"
+                                        target="_blank" rel="noopener noreferrer"
                                         className="flex items-center rounded-sm font-mono text-brand underline underline-offset-4 outline-none hover:text-brand-hover focus-visible:ring-[3px] focus-visible:ring-ring/50"
                                     >
                                         {gene.gene_id}
-                                        <ExternalLink className="ml-1 inline-block h-3 w-3" />
+                                        <ExternalLink className="ml-1 inline-block size-3" />
                                     </a>
                                 </span>
                             </div>

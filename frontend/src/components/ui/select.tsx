@@ -6,24 +6,28 @@ import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react";
 
 import { cn } from "~/lib/utils";
 
+/** Select root (Radix Select). */
 function Select({
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Root>) {
   return <SelectPrimitive.Root data-slot="select" {...props} />;
 }
 
+/** Groups related items. */
 function SelectGroup({
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Group>) {
   return <SelectPrimitive.Group data-slot="select-group" {...props} />;
 }
 
+/** Shows the selected value in the trigger. */
 function SelectValue({
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Value>) {
   return <SelectPrimitive.Value data-slot="select-value" {...props} />;
 }
 
+/** Button that opens the select. */
 function SelectTrigger({
   className,
   size = "default",
@@ -50,6 +54,7 @@ function SelectTrigger({
   );
 }
 
+/** Popup that lists the items. */
 function SelectContent({
   className,
   children,
@@ -87,6 +92,7 @@ function SelectContent({
   );
 }
 
+/** Label for a group of items. */
 function SelectLabel({
   className,
   ...props
@@ -100,6 +106,7 @@ function SelectLabel({
   );
 }
 
+/** One selectable option. */
 function SelectItem({
   className,
   children,
@@ -127,6 +134,7 @@ function SelectItem({
   );
 }
 
+/** Line between groups. */
 function SelectSeparator({
   className,
   ...props
@@ -140,6 +148,7 @@ function SelectSeparator({
   );
 }
 
+/** Scroll-up control for long lists. */
 function SelectScrollUpButton({
   className,
   ...props
@@ -158,6 +167,7 @@ function SelectScrollUpButton({
   );
 }
 
+/** Scroll-down control for long lists. */
 function SelectScrollDownButton({
   className,
   ...props

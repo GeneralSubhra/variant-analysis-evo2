@@ -10,6 +10,7 @@ DEFAULT_MODEL = "gemini-3.8-flash"
 
 
 def _post_modal(tool: str, url: str, payload: dict, timeout: int) -> dict:
+    """POST a JSON payload to a Modal endpoint and return its JSON, or {'error': ...} on any failure."""
     # Error strings go to Gemini, so they never include the Modal URL/host or the exception text.
     try:
         r = requests.post(url, json=payload, timeout=timeout)

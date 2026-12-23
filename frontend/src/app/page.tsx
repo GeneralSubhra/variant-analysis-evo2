@@ -22,6 +22,7 @@ type Mode = "browse" | "search";
 
 const EXAMPLE_GENES = ["BRCA1", "TP53", "CFTR", "EGFR"];
 
+/** Landing page: gene search and chromosome browsing, then the gene viewer once a gene is picked. */
 export default function HomePage() {
   const [genomes, setGenomes] = useState<GenomeAssemblyFromSearch[]>([]);
   const [selectedGenome, setSelectedGenome] = useState<string>("hg38");
@@ -49,15 +50,12 @@ export default function HomePage() {
   useEffect(() => {
     fetch("https://api.github.com/repos/GeneralSubhra/variant-analysis-evo2")
       .then((res) => res.json() as Promise<{ stargazers_count?: number }>)
-      .then((data) => {
-        if (data.stargazers_count !== undefined) {
-          setStarCount(data.stargazers_count);
-        }
-      })
+      .then((data) => setStarCount(data.stargazers_count ?? null))
       .catch((err) => console.error("Failed to fetch star count", err));
   }, []);
 
   useEffect(() => {
+    /** Loads the human genome assemblies the app supports (hg38 and hg19). */
     const fetchGenomes = async () => {
       try {
         setIsLoading(true);
@@ -90,18 +88,19 @@ export default function HomePage() {
     void fetchChromosome();
   }, [selectedGenome])
 
-  // browse = one page of the genes on a chromosome; an offset above 0 appends to the list.
+  /** Searches genes by text, or lists one page of a chromosome's genes when `browse` is set; an offset above 0 appends to the list. */
   const performGeneSearch = async (query: string, genome: string, browse?: { chromosome: string; offset: number },
   ) => {
-    const request = ++searchRequest.current;
-    const append = !!browse?.offset;
+    searchRequest.current += 1;
+    const request = searchRequest.current;
+    const append = Boolean(browse?.offset);
     try {
       setIsLoading(true);
       setError(null);
       if (!append) setSearchResults([]);
       const data = await searchGenes(query, genome, browse);
       if (request !== searchRequest.current) return; // a newer search has started
-      setSearchResults((current) => append ? [...current, ...data.results] : data.results);
+      setSearchResults((current) => (append ? [...current, ...data.results] : data.results));
       setTotalResults(data.total);
     } catch {
       if (request === searchRequest.current) setError("Failed to search genes")
@@ -158,8 +157,8 @@ export default function HomePage() {
       <header className="sticky top-0 z-40 border-b border-ink/10 bg-white/80 backdrop-blur-md supports-[backdrop-filter]:bg-white/70">
         <div className="container mx-auto flex h-16 items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand/20 to-brand/5 shadow-sm ring-1 ring-brand/20">
-              <Dna className="h-6 w-6 text-brand" />
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand/20 to-brand/5 shadow-sm ring-1 ring-brand/20">
+              <Dna className="size-6 text-brand" />
             </div>
             <div className="flex min-w-0 flex-col justify-center">
               <div className="text-xl leading-tight font-bold tracking-tight text-ink-strong">
@@ -176,7 +175,7 @@ export default function HomePage() {
               aria-label="Open project on GitHub"
               className="group flex h-9 items-center gap-2 rounded-full border border-ink/15 bg-white px-3 text-sm font-medium text-ink shadow-xs outline-none hover:border-brand/30 hover:bg-brand-soft focus-visible:ring-[3px] focus-visible:ring-ring/50 motion-safe:transition-colors"
             >
-              <Github className="h-4 w-4 text-ink/75 group-hover:text-ink-strong" />
+              <Github className="size-4 text-ink/75 group-hover:text-ink-strong" />
               {starCount !== null && (
                 <span className="font-mono font-semibold tabular-nums text-ink-strong">
                   {starCount}
@@ -193,9 +192,9 @@ export default function HomePage() {
           className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[760px] overflow-hidden"
         >
           <div className="hero-dots absolute inset-0" />
-          <div className="absolute -top-32 left-[8%] h-80 w-80 rounded-full bg-brand/25 blur-3xl sm:h-[28rem] sm:w-[28rem]" />
-          <div className="absolute top-10 right-[4%] h-72 w-72 rounded-full bg-brand-pink/20 blur-3xl sm:h-96 sm:w-96" />
-          <div className="absolute top-[22rem] left-[40%] h-64 w-64 rounded-full bg-brand/10 blur-3xl" />
+          <div className="absolute -top-32 left-[8%] size-80 rounded-full bg-brand/25 blur-3xl sm:size-[28rem]" />
+          <div className="absolute top-10 right-[4%] size-72 rounded-full bg-brand-pink/20 blur-3xl sm:size-96" />
+          <div className="absolute top-[22rem] left-[40%] size-64 rounded-full bg-brand/10 blur-3xl" />
         </div>
       )}
       <main className="container mx-auto flex-1 px-4 pt-6 pb-16 sm:px-6">
@@ -249,7 +248,7 @@ export default function HomePage() {
                           onSubmit={handleSearch}
                           className="flex gap-2">
                           <div className="relative min-w-0 flex-1">
-                            <Search className="pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-ink/75" aria-hidden="true" />
+                            <Search className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-ink/75" aria-hidden="true" />
                             <Input
                               type="text"
                               placeholder="Enter gene symbol or name"
@@ -264,7 +263,7 @@ export default function HomePage() {
                             className="h-12 cursor-pointer px-5 text-base sm:px-7"
                             disabled={isLoading || !searchQuery.trim()}
                           >
-                            <Search className="h-4 w-4 sm:hidden" aria-hidden="true" />
+                            <Search className="size-4 sm:hidden" aria-hidden="true" />
                             <span className="sr-only sm:not-sr-only">Search</span>
                           </Button>
                         </form>
@@ -345,7 +344,7 @@ export default function HomePage() {
                       {isLoading && searchResults.length === 0 ? (
                         <div className="overflow-hidden rounded-lg border border-ink/10" aria-busy="true">
                           {Array.from({ length: 5 }, (_, i) => (
-                            <div key={i} className="flex items-center gap-4 border-b border-ink/10 px-4 py-4 last:border-0 motion-safe:animate-pulse">
+                            <div key={i} className="flex items-center gap-4 border-b border-ink/10 p-4 last:border-0 motion-safe:animate-pulse">
                               <div className="h-6 w-16 rounded-md bg-ink/10" />
                               <div className="h-4 flex-1 rounded bg-ink/10" />
                               <div className="h-4 w-12 rounded bg-ink/10" />
@@ -380,7 +379,7 @@ export default function HomePage() {
                                   <TableCell className="min-w-40 px-4 py-3 text-sm whitespace-normal text-ink">{gene.name}</TableCell>
                                   <TableCell className="px-4 py-3 font-mono text-sm text-ink/80 tabular-nums">{gene.chrom}</TableCell>
                                   <TableCell className="px-2 py-3">
-                                    <ChevronRight className="h-4 w-4 text-ink/30 group-hover:text-brand" aria-hidden="true" />
+                                    <ChevronRight className="size-4 text-ink/30 group-hover:text-brand" aria-hidden="true" />
                                   </TableCell>
                                 </TableRow>
                               ))}
@@ -402,7 +401,7 @@ export default function HomePage() {
                         </div>
                       ) : !error && (
                         <div className="flex h-40 flex-col items-center justify-center rounded-lg border border-dashed border-ink/20 text-center">
-                          <Search className="mb-3 h-8 w-8 text-ink/30" aria-hidden="true" />
+                          <Search className="mb-3 size-8 text-ink/30" aria-hidden="true" />
                           <p className="text-sm text-ink/75">{mode === "search" ? "Enter a gene or symbol and click search" : selectedChromosome ? "No genes found on this chromosome" : "Select a chromosome and click search"}</p>
                         </div>
                       )}

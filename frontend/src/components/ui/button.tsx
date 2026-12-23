@@ -36,6 +36,7 @@ const buttonVariants = cva(
   },
 );
 
+/** Button with variant and size styles; `asChild` renders the child element instead. */
 function Button({
   className,
   variant = "default",

@@ -40,6 +40,7 @@ from variant_agent import agent  # noqa: E402
 
 
 class FakeResponse:
+    """Minimal stand-in for requests.Response."""
     def __init__(self, payload, status_code=200):
         self._payload = payload
         self.status_code = status_code
@@ -56,6 +57,7 @@ class FakeResponse:
 
 
 class TestScoreVariantEvo2(unittest.TestCase):
+    """score_variant_evo2: error handling and pass-through of the endpoint's result."""
     def test_missing_endpoint_is_an_error_not_a_crash(self):
         with patch.dict(os.environ, {}, clear=True):
             result = agent.score_variant_evo2("chr17", 43106487, "C", "hg38")
@@ -85,6 +87,7 @@ class TestScoreVariantEvo2(unittest.TestCase):
 
 
 class TestLookupClinvar(unittest.TestCase):
+    """lookup_clinvar: result mapping and failures."""
     def test_no_records_returns_empty(self):
         fake = FakeResponse({"esearchresult": {"count": "0", "idlist": []}})
         with patch.object(agent.requests, "get", return_value=fake):
@@ -92,6 +95,7 @@ class TestLookupClinvar(unittest.TestCase):
         self.assertEqual(result, {"count": 0, "variants": []})
 
     def test_records_are_mapped_to_report_fields(self):
+        """ClinVar summary records are reduced to the fields the report uses."""
         search = FakeResponse({"esearchresult": {"count": "1", "idlist": ["17661"]}})
         summary = FakeResponse({"result": {"uids": ["17661"], "17661": {
             "title": "NM_007294.4(BRCA1):c.181T>G (p.Cys61Gly)",
@@ -111,6 +115,7 @@ class TestLookupClinvar(unittest.TestCase):
 
 
 class TestMapVariantToProtein(unittest.TestCase):
+    """map_variant_to_protein: input validation and VEP mapping."""
     def test_hg19_is_rejected_without_network(self):
         with patch.object(agent.requests, "get") as mock_get:
             result = agent.map_variant_to_protein("chr17", 43106487, "C", "hg19")
@@ -118,6 +123,7 @@ class TestMapVariantToProtein(unittest.TestCase):
         mock_get.assert_not_called()
 
     def test_missense_variant_is_mapped(self):
+        """A VEP missense consequence is mapped to gene, protein and residue."""
         body = [{
             "allele_string": "A/C",
             "most_severe_consequence": "missense_variant",
@@ -151,12 +157,14 @@ class TestMapVariantToProtein(unittest.TestCase):
 
 
 class TestStructureEvidence(unittest.TestCase):
+    """get_structure_evidence with mocked AlphaFold data."""
     def test_missing_alphafold_entry_is_an_error(self):
         with patch.object(agent, "_get_json", return_value=[]):
             result = agent.get_structure_evidence("P00000", 61, "C", "G")
         self.assertIn("No AlphaFold entry", result["error"])
 
     def test_plddt_and_alphamissense_are_combined(self):
+        """pLDDT and AlphaMissense values for the residue come back in one result."""
         entry = {
             "uniprotAccession": "P38398",
             "entryId": "AF-P38398-F1",

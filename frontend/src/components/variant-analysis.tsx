@@ -83,8 +83,9 @@ const VariantAnalysis = forwardRef<VariantAnalysisHandle, VariantAnalysisProps>(
             setVariantReference("");
         };
 
+        /** Validates the position and alternative base, then scores the variant with Evo2. */
         const handleVariantSubmit = async (pos: string, alt: string) => {
-            const position = parseInt(pos);
+            const position = parseInt(pos, 10);
             if (isNaN(position)) {
                 setVariantError("Please enter a valid position number");
                 return;
@@ -119,8 +120,8 @@ const VariantAnalysis = forwardRef<VariantAnalysisHandle, VariantAnalysisProps>(
             <Card>
                 <CardHeader>
                     <div className="flex items-center gap-3">
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand">
-                            <Zap className="h-5 w-5" aria-hidden="true" />
+                        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand">
+                            <Zap className="size-5" aria-hidden="true" />
                         </span>
                         <CardTitle>
                             Variant Analysis
@@ -186,7 +187,7 @@ const VariantAnalysis = forwardRef<VariantAnalysisHandle, VariantAnalysisProps>(
                         >
                             {isAnalyzing ? (
                                 <>
-                                    <span className="mr-2 inline-block h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent align-middle"></span>
+                                    <span className="mr-2 inline-block size-4 animate-spin rounded-full border-2 border-white border-t-transparent align-middle"></span>
                                     Analyzing...
                                 </>
                             ) : (
@@ -202,8 +203,8 @@ const VariantAnalysis = forwardRef<VariantAnalysisHandle, VariantAnalysisProps>(
                                     variant?.variation_type
                                         ?.toLowerCase()
                                         .includes("single nucleotide") &&
-                                    parseInt(variant?.location?.replaceAll(",", "")) ===
-                                    parseInt(variantPosition.replaceAll(",", "")),
+                                    parseInt(variant?.location?.replaceAll(",", ""), 10) ===
+                                    parseInt(variantPosition.replaceAll(",", ""), 10),
                             )
                             .map((matchedVariant) => {
                                 const ref = matchedVariant.reference;
@@ -268,12 +269,12 @@ const VariantAnalysis = forwardRef<VariantAnalysisHandle, VariantAnalysisProps>(
                                                 >
                                                     {isAnalyzing ? (
                                                         <>
-                                                            <span className="mr-1 inline-block h-3 w-3 animate-spin rounded-full border-2 border-ink/30 border-t-ink align-middle"></span>
+                                                            <span className="mr-1 inline-block size-3 animate-spin rounded-full border-2 border-ink/30 border-t-ink align-middle"></span>
                                                             Analyzing...
                                                         </>
                                                     ) : (
                                                         <>
-                                                            <Zap className="mr-1 inline-block h-3 w-3" />
+                                                            <Zap className="mr-1 inline-block size-4" />
                                                             Analyze this Variant
                                                         </>
                                                     )}

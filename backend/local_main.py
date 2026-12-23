@@ -2,7 +2,6 @@ import base64
 from io import BytesIO
 import gzip
 import os
-import re
 import sys
 import numpy as np
 import pandas as pd
@@ -22,6 +21,7 @@ def clean_sequence(seq):
     return seq.upper().replace('N', 'A')
 
 def run_brca1_analysis():
+    """Score the BRCA1 benchmark variants with a local Evo2 model and return the scores, AUROC and a plot."""
     WINDOW_SIZE = 8192
     MODEL_NAME = 'evo2_1b_base'
     
@@ -152,6 +152,7 @@ def run_brca1_analysis():
     return {'variants': brca1_subset.to_dict(orient="records"), "plot": plot_data, "auroc": auroc}
 
 def brca1_example():
+    """Run the analysis, save the plot to brca1_analysis_plot.png and show it."""
     result = run_brca1_analysis()
     if result and "plot" in result:
         plot_data = base64.b64decode(result["plot"])

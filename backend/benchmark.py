@@ -58,6 +58,7 @@ def sha256(path: Path) -> str:
 # ---------------------------------------------------------------- build
 
 def _eutils(endpoint: str, **params) -> dict:
+    """Call an NCBI E-utilities ClinVar endpoint, retrying on 429 and 5xx."""
     # NCBI allows 3 requests/second without an API key.
     for attempt in range(4):
         time.sleep(0.4 * (attempt + 1))
@@ -98,6 +99,7 @@ def _to_row(uid: str, rec: dict, gene: str, label: int) -> dict | None:
 
 
 def build(args) -> None:
+    """Sample ClinVar SNVs per gene and class and freeze them as the benchmark manifest."""
     p = paths(args.name)
     if p["manifest"].exists() and not args.force:
         raise SystemExit(f"{p['manifest']} exists. A frozen manifest is the point; use a new --name, or --force.")
@@ -159,6 +161,7 @@ def load_scores(name: str) -> dict:
 
 
 def _endpoint(arg: str | None) -> str:
+    """Resolve the Evo2 URL from --endpoint, the environment or backend/.env."""
     url = arg or os.environ.get("EVO2_ENDPOINT")
     env = HERE / ".env"
     if not url and env.exists():  # same variable the agent service reads
@@ -171,6 +174,7 @@ def _endpoint(arg: str | None) -> str:
 
 
 def run(args) -> None:
+    """Score every manifest variant that has no score yet, appending results as they arrive."""
     url = _endpoint(args.endpoint)
     done = load_scores(args.name)
     todo = [v for v in load_manifest(args.name) if v["clinvar_id"] not in done][:args.limit]
@@ -239,6 +243,7 @@ def average_precision(labels: list[int], scores: list[float]) -> float | None:
 
 
 def bootstrap_ci(metric, labels, scores, resamples=1000, seed=0) -> list[float] | None:
+    """95% bootstrap confidence interval for a metric, or None when too few resamples are valid."""
     rng, n, values = random.Random(seed), len(labels), []
     for _ in range(resamples):
         idx = [rng.randrange(n) for _ in range(n)]
@@ -288,6 +293,7 @@ def _table(groups: dict) -> str:
 
 
 def report(args) -> None:
+    """Compute the benchmark metrics from the scores and write the report."""
     p = paths(args.name)
     meta = json.loads(p["meta"].read_text(encoding="utf-8"))
     if sha256(p["manifest"]) != meta["sha256"]:
@@ -466,6 +472,7 @@ svg {{ --surface:#ffffff; --ink:#191919; --ink2:#666666; --grid:#e7e7e7; --accen
 
 
 def main(argv=None) -> None:
+    """Command-line entry point: build, run or report."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=["build", "run", "report"])
     parser.add_argument("--name", default="clinvar_snv_v1", help="benchmark name (file prefix in benchmarks/)")

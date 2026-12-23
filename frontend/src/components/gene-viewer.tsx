@@ -22,6 +22,7 @@ import VariantAnalysis, {
   type VariantAnalysisHandle,
 } from "./variant-analysis";
 
+/** Detail view for one gene: information, sequence browser, known ClinVar variants, Evo2 analysis and the agent investigator. */
 export default function GeneViewer({
   gene,
   genomeId,
@@ -76,7 +77,7 @@ export default function GeneViewer({
   ) => {
     setClinvarVariants((currentVariants) =>
       currentVariants.map((v) =>
-        v.clinvar_id == clinvar_id ? updateVariant : v,
+        (v.clinvar_id === clinvar_id ? updateVariant : v),
       ),
     );
   };
@@ -109,6 +110,7 @@ export default function GeneViewer({
   );
 
   useEffect(() => {
+    /** Loads the gene's details, bounds and first sequence window. */
     const initializeGeneData = async () => {
       setIsLoading(true);
 
@@ -158,8 +160,8 @@ export default function GeneViewer({
   );
 
   const handleLoadSequence = useCallback(() => {
-    const start = parseInt(startPosition);
-    const end = parseInt(endPosition);
+    const start = parseInt(startPosition, 10);
+    const end = parseInt(endPosition, 10);
     let validationError: string | null = null;
 
     if (isNaN(start) || isNaN(end)) {
@@ -189,11 +191,12 @@ export default function GeneViewer({
     void fetchGeneSequence(start, end);
   }, [startPosition, endPosition, fetchGeneSequence, geneBounds]);
 
-  // offset 0 replaces the list; a higher offset appends the next page.
+  /** Loads ClinVar variants for the gene. Offset 0 replaces the list; a higher offset appends the next page. */
   const fetchClinvarVariants = async (offset = 0) => {
     if (!gene.chrom || !geneBounds) return;
 
-    const request = ++clinvarRequest.current;
+    clinvarRequest.current += 1;
+    const request = clinvarRequest.current;
     setIsLoadingClinvar(true);
     setClinvarError(null);
     if (!offset) setClinvarVariants([]);
@@ -208,7 +211,7 @@ export default function GeneViewer({
       );
       if (request !== clinvarRequest.current) return; // a newer request has started
       setClinvarVariants((current) =>
-        offset ? [...current, ...variants] : variants,
+        (offset ? [...current, ...variants] : variants),
       );
       setClinvarTotal(total);
     } catch {
@@ -239,7 +242,7 @@ export default function GeneViewer({
         className="w-fit cursor-pointer border-ink/20 bg-white text-ink"
         onClick={onClose}
       >
-        <ArrowLeft className="h-4 w-4" />
+        <ArrowLeft className="size-4" />
         Back to results
       </Button>
       <div className="min-w-0">
@@ -261,7 +264,7 @@ export default function GeneViewer({
       <div className="space-y-6">
         {titleBar}
         <div className="flex h-64 items-center justify-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-ink/20 border-t-ink"></div>
+          <div className="size-8 animate-spin rounded-full border-2 border-ink/20 border-t-ink"></div>
         </div>
       </div>
     );

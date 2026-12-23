@@ -47,10 +47,12 @@ const NEUTRAL = "bg-brand-soft text-ink";
 
 function formatValue(value: unknown): string {
   if (value === null || value === undefined) return "n/a";
-  if (typeof value === "object") return JSON.stringify(value);
-  return String(value as string | number | boolean);
+  if (typeof value === "string") return value;
+  if (typeof value === "number" || typeof value === "boolean") return String(value);
+  return JSON.stringify(value); // tool results are JSON, so anything else is an object or array
 }
 
+/** Renders one value from a tool result, expanding arrays. */
 function ResultValue({ value }: { value: unknown }) {
   if (!Array.isArray(value)) return <>{formatValue(value)}</>;
   if (value.length === 0) return <>none</>;
@@ -76,7 +78,7 @@ function ResultValue({ value }: { value: unknown }) {
 // null = the agent never called this tool.
 function findResult(steps: AgentStep[], tool: string): Data | null {
   const step = steps.find((s) => s.tool === tool);
-  return step ? ((step.result as Data | null) ?? {}) : null;
+  return step ? (step.result ?? {}) : null;
 }
 
 const str = (d: Data | null, key: string) => {
@@ -88,7 +90,7 @@ const num = (d: Data | null, key: string) => {
   return typeof v === "number" ? v : undefined;
 };
 const failure = (d: Data | null) =>
-  d === null ? "The agent did not call this tool" : str(d, "error");
+  (d === null ? "The agent did not call this tool" : str(d, "error"));
 
 function plddtBand(plddt: number) {
   if (plddt > 90) return "Very high";
@@ -97,6 +99,7 @@ function plddtBand(plddt: number) {
   return "Very low";
 }
 
+/** Splits the agent's report into its labelled sections and drops the trailing disclaimer. */
 function parseReport(report: string) {
   const cut = report.indexOf("Research and education use only");
   const text = cut >= 0 ? report.slice(0, cut) : report;
@@ -114,6 +117,7 @@ function parseReport(report: string) {
   };
 }
 
+/** Summary tile for one piece of evidence, or the error that replaced it. */
 function Tile({
   caption,
   value,
@@ -149,6 +153,7 @@ function Tile({
   );
 }
 
+/** Evidence tiles, tool steps and written report for a finished investigation. */
 function Results({ result }: { result: InvestigateResult }) {
   const steps = result.steps ?? [];
   const evo2 = findResult(steps, "score_variant_evo2");
@@ -179,7 +184,7 @@ function Results({ result }: { result: InvestigateResult }) {
     ...new Set(
       clinvarRecords
         .map((v) => str(v, "classification"))
-        .filter((c): c is string => !!c),
+        .filter((c): c is string => Boolean(c)),
     ),
   ].join(" / ");
 
@@ -304,7 +309,7 @@ function Results({ result }: { result: InvestigateResult }) {
                 className="mt-4 inline-flex items-center gap-1 rounded-sm text-sm font-medium text-brand underline underline-offset-4 outline-none hover:text-brand-hover focus-visible:ring-[3px] focus-visible:ring-ring/50"
               >
                 Open in AlphaFold DB
-                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                <ExternalLink className="size-3" aria-hidden="true" />
               </a>
             )}
           </div>
@@ -372,6 +377,7 @@ function Results({ result }: { result: InvestigateResult }) {
   );
 }
 
+/** Form that sends a variant to the agent and shows the resulting report. */
 export default function VariantInvestigator({
   chromosome,
   genomeId,
@@ -391,8 +397,9 @@ export default function VariantInvestigator({
     if (sequencePosition) setPosition(String(sequencePosition));
   }, [sequencePosition]);
 
+  /** Validates the inputs and runs the agent investigation. */
   const handleInvestigate = async () => {
-    const pos = parseInt(position);
+    const pos = parseInt(position, 10);
     if (isNaN(pos)) {
       setError("Please enter a valid position number");
       return;
@@ -426,8 +433,8 @@ export default function VariantInvestigator({
       <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand to-brand-pink" aria-hidden="true" />
       <CardHeader>
         <div className="flex items-center gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand">
-            <Bot className="h-5 w-5" aria-hidden="true" />
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand">
+            <Bot className="size-5" aria-hidden="true" />
           </span>
           <CardTitle className="text-lg">
             Investigate variant
@@ -488,7 +495,7 @@ export default function VariantInvestigator({
             <ul className="grid gap-1.5 text-sm text-ink sm:grid-cols-2">
               {SOURCES.map((source) => (
                 <li key={source} className="flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full bg-brand motion-safe:animate-pulse" />
+                  <span className="size-2 rounded-full bg-brand motion-safe:animate-pulse" />
                   {source}
                 </li>
               ))}

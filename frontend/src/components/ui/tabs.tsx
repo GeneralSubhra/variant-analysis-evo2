@@ -5,6 +5,7 @@ import * as TabsPrimitive from "@radix-ui/react-tabs";
 
 import { cn } from "~/lib/utils";
 
+/** Root of a tab group (Radix Tabs). */
 function Tabs({
   className,
   ...props
@@ -18,6 +19,7 @@ function Tabs({
   );
 }
 
+/** Row that holds the tab triggers. */
 function TabsList({
   className,
   ...props
@@ -34,6 +36,7 @@ function TabsList({
   );
 }
 
+/** Button that activates one tab. */
 function TabsTrigger({
   className,
   ...props
@@ -50,6 +53,7 @@ function TabsTrigger({
   );
 }
 
+/** Panel shown while its tab is active. */
 function TabsContent({
   className,
   ...props

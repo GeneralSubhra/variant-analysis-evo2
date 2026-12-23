@@ -14,6 +14,7 @@ import { Input } from "./ui/input";
 import { Button } from "./ui/button";
 import { getNucleotideColorClass } from "~/utils/coloring-utils";
 
+/** Sequence browser: range slider, coordinate inputs and the colour-coded reference sequence. */
 export function GeneSequence({
     geneBounds,
     geneDetail,
@@ -60,8 +61,8 @@ export function GeneSequence({
     } | null>(null);
 
     const currentRangeSize = useMemo(() => {
-        const start = parseInt(startPosition);
-        const end = parseInt(endPosition);
+        const start = parseInt(startPosition, 10);
+        const end = parseInt(endPosition, 10);
         return isNaN(start) || isNaN(end) || end < start ? 0 : end - start + 1;
     }, [startPosition, endPosition]);
 
@@ -72,8 +73,8 @@ export function GeneSequence({
         const maxBound = Math.max(geneBounds.min, geneBounds.max);
         const totalSize = maxBound - minBound;
 
-        const startNum = parseInt(startPosition);
-        const endNum = parseInt(endPosition);
+        const startNum = parseInt(startPosition, 10);
+        const endNum = parseInt(endPosition, 10);
 
         if (isNaN(startNum) || isNaN(endNum) || totalSize <= 0) {
             setSliderValues({ start: 0, end: 100 });
@@ -90,6 +91,7 @@ export function GeneSequence({
     }, [startPosition, endPosition, geneBounds]);
 
     useEffect(() => {
+        /** Moves the dragged slider handle or range and updates the positions. */
         const handleMouseMove = (e: MouseEvent) => {
             if (!isDraggingStart && !isDraggingEnd && !isDraggingRange) return;
             if (!sliderRef.current || !geneBounds) return;
@@ -105,8 +107,8 @@ export function GeneSequence({
             const geneSize = maxBound - minBound;
 
             const newPosition = Math.round(minBound + (geneSize * newPercent) / 100);
-            const currentStartNum = parseInt(startPosition);
-            const currentEndNum = parseInt(endPosition);
+            const currentStartNum = parseInt(startPosition, 10);
+            const currentEndNum = parseInt(endPosition, 10);
 
             if (isDraggingStart) {
                 if (!isNaN(currentEndNum)) {
@@ -149,6 +151,7 @@ export function GeneSequence({
             }
         };
 
+        /** Ends the drag and loads the sequence for the new range. */
         const handleMouseUp = () => {
             if (
                 (isDraggingStart || isDraggingEnd || isDraggingRange) &&
@@ -197,8 +200,8 @@ export function GeneSequence({
 
             if (!sliderRef.current) return;
 
-            const startNum = parseInt(startPosition);
-            const endNum = parseInt(endPosition);
+            const startNum = parseInt(startPosition, 10);
+            const endNum = parseInt(endPosition, 10);
             if (isNaN(startNum) || isNaN(endNum)) return;
 
             setIsDraggingRange(true);
@@ -216,7 +219,7 @@ export function GeneSequence({
     const formattedSequence = useMemo(() => {
         if (!sequenceData || !sequenceRange) return null;
 
-        const start = sequenceRange.start;
+        const { start } = sequenceRange;
         const BASES_PER_LINE = 200;
         const lines: JSX.Element[] = [];
 
@@ -225,7 +228,7 @@ export function GeneSequence({
             const chunk = sequenceData.substring(i, i + BASES_PER_LINE);
             const colorizedChars: JSX.Element[] = [];
 
-            for (let j = 0; j < chunk.length; j++) {
+            for (let j = 0; j < chunk.length; j += 1) {
                 const nucleotide = chunk[j] ?? "";
                 const nucleotidePosition = lineStartPos + j;
                 const color = getNucleotideColorClass(nucleotide);
@@ -280,8 +283,8 @@ export function GeneSequence({
                                 </p>
                             </span>
                             <span className="rounded-full bg-brand-soft px-2.5 py-0.5 font-medium text-ink">
-                                Selected: {parseInt(startPosition || "0").toLocaleString()} -{" "}
-                                {parseInt(endPosition || "0").toLocaleString()} (
+                                Selected: {parseInt(startPosition || "0", 10).toLocaleString()} -{" "}
+                                {parseInt(endPosition || "0", 10).toLocaleString()} (
                                 {currentRangeSize.toLocaleString()} bp)
                             </span>
                             <span className="flex items-center gap-1 text-ink/75">
@@ -313,7 +316,7 @@ export function GeneSequence({
                                     ></div> 
                                     {/* Start handle */}
                                     <div
-                                        className="absolute top-1/2 flex h-6 w-6 -translate-x-1/2 -translate-y-1/2 cursor-grab items-center justify-center rounded-full border-2 border-brand bg-white shadow active:cursor-grabbing"
+                                        className="absolute top-1/2 flex size-6 -translate-x-1/2 -translate-y-1/2 cursor-grab items-center justify-center rounded-full border-2 border-brand bg-white shadow active:cursor-grabbing"
                                         style={{ left: `${sliderValues.start}%` }}
                                         onMouseDown={(e) => handleMouseDown(e, "start")}
                                     >
@@ -322,7 +325,7 @@ export function GeneSequence({
 
                                     {/* End handle */}
                                     <div
-                                        className="absolute top-1/2 flex h-6 w-6 -translate-x-1/2 -translate-y-1/2 cursor-grab items-center justify-center rounded-full border-2 border-brand bg-white shadow active:cursor-grabbing"
+                                        className="absolute top-1/2 flex size-6 -translate-x-1/2 -translate-y-1/2 cursor-grab items-center justify-center rounded-full border-2 border-brand bg-white shadow active:cursor-grabbing"
                                         style={{ left: `${sliderValues.end}%` }}
                                         onMouseDown={(e) => handleMouseDown(e, "end")}
                                     >
@@ -390,10 +393,10 @@ export function GeneSequence({
                 <div className="w-full rounded-lg border border-ink/10 bg-page p-3">
                     {isLoading ? (
                         <div className="flex items-center justify-center py-8">
-                            <div className="h-5 w-5 animate-spin rounded-full border-2 border-gray-300 border-t-ink"></div>
+                            <div className="size-5 animate-spin rounded-full border-2 border-gray-300 border-t-ink"></div>
                         </div>
                     ) : sequenceData ? (
-                        <div className="h-64 overflow-x-auto overflow-y-auto">
+                        <div className="h-64 overflow-auto">
                             <pre className="font-mono text-xs leading-relaxed">
                                 {formattedSequence}
                             </pre>
@@ -420,19 +423,19 @@ export function GeneSequence({
 
                 <div className="mt-3 flex items-center gap-4">
                     <div className="flex items-center gap-1">
-                        <div className="h-3 w-3 rounded-full bg-red-600"></div>
+                        <div className="size-3 rounded-full bg-red-600"></div>
                         <span className="font-mono text-xs text-ink/75">A</span>
                     </div>
                     <div className="flex items-center gap-1">
-                        <div className="h-3 w-3 rounded-full bg-blue-600"></div>
+                        <div className="size-3 rounded-full bg-blue-600"></div>
                         <span className="font-mono text-xs text-ink/75">T</span>
                     </div>
                     <div className="flex items-center gap-1">
-                        <div className="h-3 w-3 rounded-full bg-green-600"></div>
+                        <div className="size-3 rounded-full bg-green-600"></div>
                         <span className="font-mono text-xs text-ink/75">G</span>
                     </div>
                     <div className="flex items-center gap-1">
-                        <div className="h-3 w-3 rounded-full bg-amber-600"></div>
+                        <div className="size-3 rounded-full bg-amber-600"></div>
                         <span className="font-mono text-xs text-ink/75">C</span>
                     </div>
                 </div>

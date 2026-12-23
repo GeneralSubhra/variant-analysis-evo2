@@ -165,7 +165,7 @@ export async function getAvailableGenomes() {
       id: genomeId,
       name: genomeInfo.description || genomeId,
       sourceName: genomeInfo.sourceName || genomeId,
-      active: !!genomeInfo.active,
+      active: Boolean(genomeInfo.active),
     });
   }
 
@@ -376,7 +376,7 @@ export async function fetchClinvarVariants(
   const searchResponse = await fetch(`${searchUrl}?${searchParams.toString()}`);
 
   if (!searchResponse.ok) {
-    throw new Error("ClinVar search failed: " + searchResponse.statusText);
+    throw new Error(`ClinVar search failed: ${searchResponse.statusText}`);
   }
 
   const searchData = (await searchResponse.json()) as ClinvarSearchResponse;
@@ -400,7 +400,7 @@ export async function fetchClinvarVariants(
 
   if (!summaryResponse.ok) {
     throw new Error(
-      "Failed to fetch variant details: " + summaryResponse.statusText,
+      `Failed to fetch variant details: ${summaryResponse.statusText}`,
     );
   }
 
@@ -436,7 +436,7 @@ export async function fetchClinvarVariants(
           (variant.germline_classification?.description ?? "") || "Unknown",
         gene_sort: variant.gene_sort || "",
         chromosome: chromFormatted,
-        location: position ? parseInt(position).toLocaleString() : "Unknown",
+        location: position ? parseInt(position, 10).toLocaleString() : "Unknown",
         reference,
         alternative,
       });
@@ -478,7 +478,7 @@ export async function analyzeVariantWithAPI({
 
   if (!response.ok) {
     const errorText = await response.text();
-    throw new Error("Failed to analyze variant " + errorText);
+    throw new Error(`Failed to analyze variant ${errorText}`);
   }
 
   return (await response.json()) as AnalysisResult;

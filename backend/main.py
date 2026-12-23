@@ -36,6 +36,7 @@ mount_path = "/root/.cache/huggingface"
 
 @app.function(gpu="H100", volumes={mount_path: volume}, timeout=1000)
 def run_brca1_analysis():
+    """Score the BRCA1 benchmark variants with Evo2 on a GPU and return the scores, AUROC and a plot."""
     import base64
     from io import BytesIO
     from Bio import SeqIO
@@ -123,7 +124,7 @@ def run_brca1_analysis():
     delta_scores = np.array(var_scores) - np.array(ref_scores)[ref_seq_indexes]
 
     # Add delta scores to dataframe
-    brca1_subset[f'evo2_delta_score'] = delta_scores
+    brca1_subset['evo2_delta_score'] = delta_scores
 
     y_true = (brca1_subset['class'] == 'LOF')
     auroc = roc_auc_score(y_true, -brca1_subset['evo2_delta_score'])
@@ -197,6 +198,7 @@ def run_brca1_analysis():
 
 @app.function()
 def brca1_example():
+    """Run the BRCA1 analysis remotely and show the returned plot."""
     import base64
     from io import BytesIO
     import matplotlib.pyplot as plt
@@ -220,6 +222,7 @@ def brca1_example():
 
 
 def get_genome_sequence(position, genome: str, chromosome: str, window_size=8192):
+    """Fetch the reference window around a 1-based position from the UCSC API. Returns (sequence, window start)."""
     import requests
 
     half_window = window_size // 2
@@ -234,14 +237,14 @@ def get_genome_sequence(position, genome: str, chromosome: str, window_size=8192
     response = requests.get(api_url)
 
     if response.status_code != 200:
-        raise Exception(
+        raise RuntimeError(
             f"Failed to fetch genome sequence from UCSC API: {response.status_code}")
 
     genome_data = response.json()
 
     if "dna" not in genome_data:
         error = genome_data.get("error", "Unknown error")
-        raise Exception(f"UCSC API errpr: {error}")
+        raise RuntimeError(f"UCSC API errpr: {error}")
 
     sequence = genome_data.get("dna", "").upper()
     expected_length = end - start
@@ -256,6 +259,7 @@ def get_genome_sequence(position, genome: str, chromosome: str, window_size=8192
 
 
 def analyze_variant(relative_pos_in_window, reference, alternative, window_seq, model):
+    """Score the reference and mutated windows with Evo2 and classify the variant from the delta score."""
     var_seq = window_seq[:relative_pos_in_window] + \
         alternative + window_seq[relative_pos_in_window+1:]
 
@@ -295,6 +299,7 @@ class VariantRequest(BaseModel):
 
 @app.cls(gpu="H100", volumes={mount_path: volume}, max_containers=3, retries=2, scaledown_window=120)
 class Evo2Model:
+    """Modal class that keeps Evo2 loaded on a GPU and serves the single-variant endpoint."""
     @modal.enter()
     def load_evo2_model(self):
         from evo2 import Evo2
@@ -305,6 +310,7 @@ class Evo2Model:
     # @modal.method()
     @modal.fastapi_endpoint(method="POST")
     def analyze_single_variant(self, request: VariantRequest):
+        """POST endpoint: score one SNV against the reference window around it."""
         variant_position = request.variant_position
         alternative = request.alternative
         genome = request.genome
@@ -352,6 +358,7 @@ class Evo2Model:
 
 @app.local_entrypoint()
 def main():
+    """Local entrypoint: send an example request to the deployed single-variant endpoint."""
     # Example of how you'd call the deployed Modal Function from your client
     import requests
     import json    

@@ -6,6 +6,7 @@ import {
     getNucleotideColorClass,
 } from "~/utils/coloring-utils";
 
+/** Modal that compares a variant's ClinVar classification with its Evo2 prediction. */
 export function VariantComparisonModal({
     comparisonVariant,
     onClose,
@@ -29,9 +30,9 @@ export function VariantComparisonModal({
                             size="sm"
                             onClick={onClose}
                             aria-label="Close"
-                            className="h-8 w-8 cursor-pointer p-0 text-ink/75 hover:bg-brand-soft hover:text-ink-strong"
+                            className="size-8 cursor-pointer p-0 text-ink/75 hover:bg-brand-soft hover:text-ink-strong"
                         >
-                            <X className="h-5 w-5" />
+                            <X className="size-4" />
                         </Button>
                     </div>
                 </div>
@@ -104,11 +105,11 @@ export function VariantComparisonModal({
                                                 <a
                                                     href={`https://www.ncbi.nlm.nih.gov/clinvar/variation/${comparisonVariant.clinvar_id}`}
                                                     className="font-mono text-sm text-brand underline underline-offset-4 hover:text-brand-hover"
-                                                    target="_blank"
+                                                    target="_blank" rel="noopener noreferrer"
                                                 >
                                                     {comparisonVariant.clinvar_id}
                                                 </a>
-                                                <ExternalLink className="ml-1 inline-block h-3 w-3 text-brand" />
+                                                <ExternalLink className="ml-1 inline-block size-3 text-brand" />
                                             </div>
                                         </div>
                                     </div>
@@ -125,8 +126,8 @@ export function VariantComparisonModal({
                                         {/* ClinVar Assesment */}
                                         <div className="rounded-lg bg-page p-4">
                                             <h5 className="mb-2 flex items-center gap-2 text-sm font-semibold text-ink-strong">
-                                                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-ink/10">
-                                                    <span className="h-3 w-3 rounded-full bg-ink"></span>
+                                                <span className="flex size-5 items-center justify-center rounded-full bg-ink/10">
+                                                    <span className="size-3 rounded-full bg-ink"></span>
                                                 </span>
                                                 ClinVar Assessment
                                             </h5>
@@ -143,8 +144,8 @@ export function VariantComparisonModal({
                                         {/* Evo2 Prediction */}
                                         <div className="rounded-lg bg-page p-4">
                                             <h5 className="mb-2 flex items-center gap-2 text-sm font-semibold text-ink-strong">
-                                                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-ink/10">
-                                                    <span className="h-3 w-3 rounded-full bg-[#de8246]"></span>
+                                                <span className="flex size-5 items-center justify-center rounded-full bg-ink/10">
+                                                    <span className="size-3 rounded-full bg-[#de8246]"></span>
                                                 </span>
                                                 Evo2 Prediction
                                             </h5>
@@ -152,7 +153,7 @@ export function VariantComparisonModal({
                                                 <div
                                                     className={`flex w-fit items-center gap-1 rounded-md px-2 py-1 text-xs font-medium ${getClassificationColorClasses(comparisonVariant.evo2Result.prediction)}`}
                                                 >
-                                                    <Shield className="h-3 w-3" />
+                                                    <Shield className="size-3" />
                                                     {comparisonVariant.evo2Result.prediction}
                                                 </div>
                                             </div>
@@ -201,13 +202,13 @@ export function VariantComparisonModal({
                                     <div className="mt-4 rounded-lg border border-ink/10 p-3 text-sm leading-relaxed">
                                         <div className="flex items-center gap-2">
                                             <span
-                                                className={`flex h-5 w-5 items-center justify-center rounded-full ${comparisonVariant.classification.toLowerCase() === comparisonVariant.evo2Result.prediction.toLowerCase() ? "bg-green-100" : "bg-yellow-100"}`}
+                                                className={`flex size-5 items-center justify-center rounded-full ${comparisonVariant.classification.toLowerCase() === comparisonVariant.evo2Result.prediction.toLowerCase() ? "bg-green-100" : "bg-yellow-100"}`}
                                             >
                                                 {comparisonVariant.classification.toLowerCase() ===
                                                     comparisonVariant.evo2Result.prediction.toLowerCase() ? (
-                                                    <Check className="h-3 w-3 text-green-600" />
+                                                    <Check className="size-3 text-green-600" />
                                                 ) : (
-                                                    <span className="flex h-3 w-3 items-center justify-center text-yellow-600">
+                                                    <span className="flex size-3 items-center justify-center text-yellow-600">
                                                         <p>!</p>
                                                     </span>
                                                 )}

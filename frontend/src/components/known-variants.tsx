@@ -34,6 +34,7 @@ import {
 } from "lucide-react";
 import { getClassificationColorClasses } from "~/utils/coloring-utils";
 
+/** Table of the gene's ClinVar variants, with filters and Evo2 scoring per variant. */
 export default function KnownVariants({
     refreshVariants,
     loadMoreVariants,
@@ -61,9 +62,10 @@ export default function KnownVariants({
     genomeId: string;
     gene: GeneFromSearch;
 }) {
+    /** Scores one ClinVar SNV with Evo2 and stores the result on the variant. */
     const analyzeVariant = async (variant: ClinvarVariant) => {
-        const position = parseInt(variant.location.replaceAll(",", ""));
-        const alternative = variant.alternative;
+        const position = parseInt(variant.location.replaceAll(",", ""), 10);
+        const { alternative } = variant;
         if (isNaN(position) || !alternative || !/^[ACGT]$/.test(alternative)) {
             return;
         }
@@ -111,7 +113,7 @@ export default function KnownVariants({
                     disabled={isLoadingClinvar}
                     className="cursor-pointer border-ink/20 bg-white text-ink hover:bg-brand-soft"
                 >
-                    <RefreshCw className="h-3.5 w-3.5" />
+                    <RefreshCw className="size-4" />
                     Refresh
                 </Button>
             </CardHeader>
@@ -120,7 +122,7 @@ export default function KnownVariants({
                     <label className="flex cursor-pointer items-center gap-2 text-sm text-ink">
                         <input
                             type="checkbox"
-                            className="h-4 w-4 cursor-pointer accent-brand"
+                            className="size-4 cursor-pointer accent-brand"
                             checked={clinvarFilter.snvOnly}
                             onChange={(e) =>
                                 onClinvarFilterChange({
@@ -170,7 +172,7 @@ export default function KnownVariants({
 
                 {isLoadingClinvar && clinvarVariants.length === 0 ? (
                     <div className="flex h-48 items-center justify-center rounded-lg border border-ink/10">
-                        <div className="h-6 w-6 animate-spin rounded-full border-2 border-ink/30 border-t-ink"></div>
+                        <div className="size-6 animate-spin rounded-full border-2 border-ink/30 border-t-ink"></div>
                     </div>
                 ) : clinvarVariants.length > 0 ? (
                     <div className="h-96 max-h-96 overflow-y-auto rounded-lg border border-ink/10">
@@ -211,11 +213,12 @@ export default function KnownVariants({
                                                         window.open(
                                                             `https://www.ncbi.nlm.nih.gov/clinvar/variation/${variant.clinvar_id}`,
                                                             "_blank",
+                                                            "noopener,noreferrer",
                                                         )
                                                     }
                                                 >
                                                     View in ClinVar
-                                                    <ExternalLink className="inline-block h-3 w-3" />
+                                                    <ExternalLink className="inline-block size-4" />
                                                 </Button>
                                             </div>
                                         </TableCell>
@@ -233,7 +236,7 @@ export default function KnownVariants({
                                                     <div
                                                         className={`flex w-fit items-center gap-1 rounded-md px-2 py-1 text-center ${getClassificationColorClasses(variant.evo2Result.prediction)}`}
                                                     >
-                                                        <Shield className="h-3 w-3" />
+                                                        <Shield className="size-3" />
                                                         <span>Evo2: {variant.evo2Result.prediction}</span>
                                                     </div>
                                                 </div>
@@ -254,12 +257,12 @@ export default function KnownVariants({
                                                         >
                                                             {variant.isAnalyzing ? (
                                                                 <>
-                                                                    <span className="mr-1 inline-block h-3 w-3 animate-spin rounded-full border-2 border-ink/30 border-t-ink"></span>
+                                                                    <span className="mr-1 inline-block size-3 animate-spin rounded-full border-2 border-ink/30 border-t-ink"></span>
                                                                     Analyzing...
                                                                 </>
                                                             ) : (
                                                                 <>
-                                                                    <Zap className="mr-1 inline-block h-3 w-3" />
+                                                                    <Zap className="mr-1 inline-block size-4" />
                                                                     Analyze with Evo2
                                                                 </>
                                                             )}
@@ -271,7 +274,7 @@ export default function KnownVariants({
                                                             className="cursor-pointer border-green-200 bg-green-50 px-3 text-xs text-green-700 hover:bg-green-100"
                                                             onClick={() => showComparison(variant)}
                                                         >
-                                                            <BarChart2 className="mr-1 inline-block h-3 w-3" />
+                                                            <BarChart2 className="mr-1 inline-block size-4" />
                                                             Compare Results
                                                         </Button>
                                                     )
@@ -298,7 +301,7 @@ export default function KnownVariants({
                     </div>
                 ) : (
                     <div className="flex h-40 flex-col items-center justify-center rounded-lg border border-dashed border-ink/20 text-center">
-                        <Search className="mb-3 h-8 w-8 text-ink/30" />
+                        <Search className="mb-3 size-8 text-ink/30" />
                         <p className="text-sm text-ink/75">
                             No ClinVar variants match these filters.
                         </p>

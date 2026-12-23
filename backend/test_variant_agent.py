@@ -53,6 +53,7 @@ class ScriptedLlm(BaseLlm):
 
 
 def test_investigate_endpoint(monkeypatch):
+    """The endpoint returns the scripted report and the tool steps the agent took."""
     monkeypatch.setattr(agent.root_agent, "model", ScriptedLlm(model="scripted"))
     client = TestClient(app)
     res = client.post("/investigate", json={"chromosome": "chr17", "position": 43119628, "alternative": "G",

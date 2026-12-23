@@ -30,6 +30,7 @@ class InvestigateRequest(BaseModel):
 
 
 async def _investigate(req: InvestigateRequest) -> dict:
+    """Run the agent on one variant and collect its tool steps and final report."""
     runner = InMemoryRunner(agent=agent.root_agent, app_name="variant_investigator")
     session = await runner.session_service.create_session(app_name="variant_investigator", user_id="web")
     prompt = (f"Investigate variant {req.chromosome}:{req.position} alternative {req.alternative} "
@@ -53,6 +54,7 @@ async def _investigate(req: InvestigateRequest) -> dict:
 
 @app.post("/investigate")
 def investigate(req: InvestigateRequest) -> dict:
+    """POST /investigate: run the variant agent and return {report, steps}; agent failures become HTTP 502."""
     # Sync endpoint: FastAPI runs it in a worker thread, so the blocking tool calls don't stall other requests.
     try:
         return asyncio.run(_investigate(req))

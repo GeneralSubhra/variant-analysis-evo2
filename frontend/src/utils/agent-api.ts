@@ -18,6 +18,7 @@ export interface InvestigateResult {
   steps: AgentStep[];
 }
 
+/** Asks the variant agent to investigate one variant and returns its report and tool steps. Throws with the server's message when the request fails. */
 export async function investigateVariant({
   chromosome,
   position,

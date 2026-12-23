@@ -10,6 +10,7 @@ function plddtColor(atom: { b: number }) {
   return "#FF7D45";
 }
 
+/** 3Dmol view of an AlphaFold model, coloured by pLDDT, with the variant residue highlighted. */
 export default function StructureViewer({
   modelUrl,
   residue,
@@ -26,6 +27,7 @@ export default function StructureViewer({
     let cancelled = false;
     let viewer: { clear: () => void } | null = null;
 
+    /** Downloads the model (alphafold.ebi.ac.uk only) and renders it. */
     const load = async () => {
       const url = new URL(modelUrl);
       if (url.protocol !== "https:" || url.hostname !== "alphafold.ebi.ac.uk") {

@@ -1,3 +1,4 @@
+/** Tailwind text colour for a nucleotide letter (A, T, G, C); grey for anything else. */
 export function getNucleotideColorClass(nucleotide: string): string {
     switch (nucleotide.toUpperCase()) {
         case "A":
@@ -13,15 +14,12 @@ export function getNucleotideColorClass(nucleotide: string): string {
     }
 }
 
+/** Tailwind badge colours for a ClinVar classification: red for pathogenic, green for benign, yellow otherwise. */
 export function getClassificationColorClasses(classification: string): string {
     if (!classification) return "bg-yellow-100 text-yellow-800";
     const lowercaseClass = classification.toLowerCase();
 
-    if (lowercaseClass.includes("pathogenic")) {
-        return "bg-red-100 text-red-800";
-    } else if (lowercaseClass.includes("benign")) {
-        return "bg-green-100 text-green-800";
-    } else {
-        return "bg-yellow-100 text-yellow-800";
-    }
+    if (lowercaseClass.includes("pathogenic")) return "bg-red-100 text-red-800";
+    if (lowercaseClass.includes("benign")) return "bg-green-100 text-green-800";
+    return "bg-yellow-100 text-yellow-800";
 }
